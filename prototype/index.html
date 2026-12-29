@@ -1,0 +1,1342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>赛集 · 竞赛收录平台（可演示原型）</title>
+<style>
+:root{
+  --blue:#4f46e5; --blue-d:#4338ca; --blue-bg:#eef2ff;
+  --green:#047857; --green-bg:#ecfdf5;
+  --orange:#b45309; --orange-bg:#fdf3df;
+  --red:#dc2626; --red-bg:#fef2f2;
+  --purple:#6d28d9; --purple-bg:#f5f3ff;
+  --gray:#6b7280; --gray-bg:#f1f3f9;
+  --bg:#f6f7fb; --card:#fff; --line:#e8ecf3; --text:#111827; --text2:#4b5563;
+  --brand:#4f46e5; --brand-2:#6366f1; --brand-line:#c7d2fe;
+  --r-xl:20px; --r-lg:16px; --r-md:12px;
+  --grad:linear-gradient(135deg,#4338ca,#4f46e5 55%,#6366f1);
+  --sh-sm:0 1px 2px rgba(17,24,39,.05);
+  --sh-md:0 6px 20px rgba(17,24,39,.07);
+  --sh-lg:0 16px 44px rgba(17,24,39,.14);
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Inter","HarmonyOS Sans SC","MiSans","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue);text-decoration:none}
+::selection{background:#c7d2fe}
+
+/* ---------- 矢量图标（iconfont 风格 SVG symbol） ---------- */
+#icons{display:none}
+.ic{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.14em;flex:none}
+
+/* ---------- 演示控制条 ---------- */
+#demo-bar{position:fixed;top:0;left:0;right:0;z-index:300;height:40px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);color:var(--text2);display:flex;align-items:center;gap:12px;padding:0 20px;font-size:12px;overflow-x:auto}
+#demo-bar .brand-chip{background:var(--grad);color:#fff;font-weight:600;border-radius:6px;padding:2px 9px;flex:none}
+#demo-bar .lab{color:#9ca3af;flex:none}
+#demo-bar .seg{display:flex;gap:3px;background:#eef0f6;border-radius:8px;padding:3px;flex:none}
+#demo-bar .seg button{padding:3px 12px;border-radius:6px;color:var(--text2);font-size:12px;white-space:nowrap}
+#demo-bar .seg button.on{background:#111827;color:#fff;font-weight:500}
+#demo-bar .ghost{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:7px;padding:3px 10px;color:var(--text2);flex:none;background:#fff}
+#demo-bar .ghost:hover{border-color:var(--blue);color:var(--blue)}
+#demo-bar .hint{color:#9ca3af;margin-left:auto;white-space:nowrap}
+body{padding-top:40px}
+
+/* ---------- 顶栏 ---------- */
+#topbar{position:sticky;top:40px;z-index:200;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 26px;display:flex;align-items:center;gap:28px;height:60px}
+#topbar .logo{display:flex;align-items:center;gap:10px;color:var(--text)}
+.logo-mark{width:32px;height:32px;border-radius:9px;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.35)}
+.logo-mark .ic{width:18px;height:18px}
+#topbar .logo .word{display:flex;flex-direction:column;line-height:1.2}
+#topbar .logo .word b{font-size:17px;font-weight:700;letter-spacing:.04em}
+#topbar .logo .word small{font-size:9px;color:#9ca3af;letter-spacing:.16em;text-transform:uppercase;font-weight:500}
+#topbar nav{display:flex;gap:2px}
+#topbar nav button{display:flex;align-items:center;gap:6px;padding:7px 15px;border-radius:9px;color:var(--text2);font-weight:500;font-size:13.5px}
+#topbar nav button:hover{background:#f1f3f9;color:var(--text)}
+#topbar nav button.on{color:var(--blue);background:var(--blue-bg);font-weight:600}
+#topbar .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.userchip{display:flex;align-items:center;gap:8px;background:#f1f3f9;border:1px solid var(--line);border-radius:20px;padding:3px 12px 3px 4px;font-size:13px;font-weight:500}
+.userchip .av{width:26px;height:26px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.btn-login{background:var(--grad);color:#fff;padding:7px 18px;border-radius:9px;font-weight:600;box-shadow:0 4px 12px rgba(79,70,229,.3)}
+.btn-login:hover{filter:brightness(1.08)}
+.bell{position:relative}
+.bell .dot{position:absolute;top:-5px;right:-7px;background:var(--red);color:#fff;border-radius:9px;font-size:10px;min-width:16px;height:16px;line-height:16px;text-align:center;padding:0 4px;font-weight:600}
+#notif-panel{position:absolute;right:0;top:40px;width:320px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-lg);z-index:250;max-height:360px;overflow:auto}
+#notif-panel .n{padding:11px 15px;border-bottom:1px solid var(--line);font-size:13px}
+#notif-panel .n small{color:var(--text2)}
+.dot-unread{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);margin-right:6px;vertical-align:2px}
+
+/* ---------- 通用 ---------- */
+.container{max-width:1140px;margin:0 auto;padding:30px 22px 70px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 16px;font-weight:500;transition:.15s}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn:active{transform:translateY(1px)}
+.btn-p{background:var(--grad);color:#fff;border:none;box-shadow:0 4px 12px rgba(79,70,229,.28)}
+.btn-p:hover{filter:brightness(1.08);color:#fff}
+.btn-g{background:#059669;color:#fff;border:none}
+.btn-g:hover{background:#047857;color:#fff}
+.btn-r{background:var(--red);color:#fff;border:none}
+.btn-r:hover{background:#b91c1c;color:#fff}
+.btn-sm{padding:4px 11px;font-size:12px;border-radius:7px}
+.btn-xs{padding:2px 8px;font-size:12px;border-radius:6px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:500;line-height:1.55}
+.b-blue{background:var(--blue-bg);color:var(--blue-d)}
+.b-green{background:var(--green-bg);color:var(--green)}
+.b-orange{background:var(--orange-bg);color:var(--orange)}
+.b-red{background:var(--red-bg);color:var(--red)}
+.b-gray{background:#f3f4f6;color:var(--gray)}
+.b-purple{background:var(--purple-bg);color:var(--purple)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-sm)}
+.field{margin-bottom:15px}
+.field label{display:block;font-weight:500;margin-bottom:6px;font-size:13px;color:var(--text)}
+.field label .req{color:var(--red)}
+.field input[type=text],.field input[type=password],.field input[type=email],.field input[type=tel],.field input[type=date],.field input[type=number],.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:#fff;outline:none;transition:.15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(79,70,229,.13)}
+.field .err{color:var(--red);font-size:12px;margin-top:4px;display:none}
+.field.ok input{border-color:var(--green)}
+.field.bad input{border-color:var(--red)}
+.field .tip{font-size:12px;color:var(--text2);margin-top:4px}
+.field .tip.ok{color:var(--green)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);border-radius:9px;padding:5px 14px;background:#fff;font-size:13px;color:var(--text2)}
+.chips button:hover{border-color:var(--brand-line)}
+.chips button.on{background:var(--blue-bg);border-color:var(--brand-line);color:var(--blue-d);font-weight:600}
+hr.sep{border:none;border-top:1px solid var(--line);margin:20px 0}
+.empty{padding:44px;text-align:center;color:var(--text2)}
+.empty .big{margin-bottom:10px}
+.empty .big .ic{width:38px;height:38px;color:#c3c9d9}
+
+/* ---------- 首页 ---------- */
+.hero{position:relative;overflow:hidden;border-radius:var(--r-xl);color:#fff;padding:46px 46px 40px;margin-bottom:22px;background:radial-gradient(1100px 480px at 88% -20%,rgba(217,70,239,.28),transparent 60%),radial-gradient(900px 420px at -10% 130%,rgba(56,189,248,.2),transparent 55%),linear-gradient(135deg,#312e81,#4338ca 48%,#4f46e5)}
+.hero::before{content:"";position:absolute;right:-90px;top:-120px;width:340px;height:340px;border:1.5px solid rgba(255,255,255,.14);border-radius:50%;pointer-events:none}
+.hero::after{content:"";position:absolute;right:40px;top:-40px;width:180px;height:180px;border:1.5px solid rgba(255,255,255,.1);border-radius:50%;pointer-events:none}
+.hero h1{font-size:28px;font-weight:700;letter-spacing:-.015em;margin-bottom:8px}
+.hero p{color:rgba(224,231,255,.82);margin-bottom:24px;font-size:14.5px;max-width:640px}
+.hero .search{display:flex;align-items:center;gap:8px;max-width:580px;background:#fff;border-radius:14px;padding:6px 6px 6px 16px;box-shadow:0 12px 32px rgba(17,24,39,.28)}
+.hero .search>.ic{color:#9ca3af;width:16px;height:16px}
+.hero .search input{flex:1;border:none;outline:none;font-size:14px;background:transparent;min-width:0;color:var(--text)}
+.hero .search button{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#78350f;font-weight:700;border-radius:10px;padding:9px 22px;font-size:13.5px;white-space:nowrap}
+.hero .search button:hover{filter:brightness(1.05)}
+.hero-stats{display:flex;gap:12px;align-items:center;margin-top:22px;color:rgba(224,231,255,.75);font-size:12.5px;flex-wrap:wrap}
+.hero-stats i{font-style:normal;opacity:.45}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--sh-sm)}
+.filters select{appearance:none;border:1px solid var(--line);border-radius:8px;padding:6px 30px 6px 11px;background:#fff url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;font-size:13px;color:var(--text2);outline:none;cursor:pointer}
+.filters select:hover{border-color:var(--brand-line)}
+.filters .stages{display:flex;gap:4px;flex-wrap:wrap}
+.filters .stages button{border-radius:8px;padding:5px 13px;background:transparent;color:var(--text2);font-size:13px;font-weight:500}
+.filters .stages button:hover{background:#f1f3f9;color:var(--text)}
+.filters .stages button.on{background:#111827;color:#fff;font-weight:600}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.comp-card{padding:20px;display:flex;flex-direction:column;gap:11px;transition:transform .18s,box-shadow .18s,border-color .18s;cursor:pointer}
+.comp-card:hover{transform:translateY(-3px);box-shadow:var(--sh-lg);border-color:var(--brand-line)}
+.comp-card h3{font-size:16px;line-height:1.5;font-weight:600}
+.comp-card .abbr{font-size:12px;font-weight:600;color:var(--blue-d);background:var(--blue-bg);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.comp-card .meta{display:flex;align-items:center;gap:6px;color:var(--text2);font-size:12.5px}
+.comp-card .meta .ic{color:#9ca3af}
+.comp-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+.comp-card .foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:#9ca3af}
+.comp-card .foot .ic{color:#9ca3af}
+
+/* ---------- 详情 ---------- */
+.back{margin-bottom:16px}
+.d-head{padding:28px 30px;margin-bottom:18px;position:relative;overflow:hidden}
+.d-head::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--grad)}
+.d-head .top{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.d-head h1{font-size:22px;font-weight:700;flex:1;min-width:200px;letter-spacing:-.01em}
+.d-head .sub{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--text2);font-size:13px}
+.d-cols{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}
+@media(max-width:860px){.d-cols{grid-template-columns:1fr}}
+.d-main{padding:24px 28px}
+.d-main h2{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:14px;font-weight:600}
+.d-main h2 .ic{color:var(--blue);width:16px;height:16px}
+.info-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.info-table th{width:110px;text-align:left;color:var(--text2);font-weight:500;padding:9px 6px 9px 0;vertical-align:top}
+.info-table td{padding:9px 0;border-bottom:1px solid var(--line)}
+.side-card{padding:20px;margin-bottom:16px}
+.side-card h3{font-size:14px;margin-bottom:10px;font-weight:600}
+.comment{display:flex;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}
+.comment .av{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:13px}
+.comment .bd{flex:1;min-width:0}
+.comment .hd{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text2)}
+.comment .hd b{color:var(--text);font-size:13.5px}
+.comment .ct{margin-top:4px;word-break:break-all}
+.comment .ops{margin-top:6px;display:flex;gap:12px}
+.comment .ops button{display:inline-flex;align-items:center;gap:4px;color:var(--text2);font-size:12px}
+.comment .ops button:hover{color:var(--red)}
+.c-box textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:76px;resize:vertical;outline:none;background:#fff;transition:.15s}
+.c-box textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(79,70,229,.13)}
+.audit{background:#f8f9fc;border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-top:12px;font-size:12.5px}
+.audit .ln{display:flex;gap:8px;padding:3px 0;align-items:baseline}
+.audit .ln .st{width:16px;flex:none}
+.audit .verdict{margin-top:8px;padding-top:8px;border-top:1px dashed #d5dae6;font-weight:600}
+.masked{background:var(--orange-bg);border-radius:4px;padding:0 4px;color:var(--orange);font-weight:600}
+
+/* ---------- 提交表单 ---------- */
+.form-wrap{max-width:760px;margin:0 auto}
+.form-banner{background:var(--orange-bg);border:1px solid #f3ddb0;color:var(--orange);border-radius:12px;padding:10px 16px;margin-bottom:16px;font-size:13px}
+.dup-box{border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:8px;display:none}
+.dup-box.show{display:block}
+.dup-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.dup-item .nm{flex:1}
+.dup-item .why{font-size:12px;color:var(--orange)}
+
+/* ---------- 后台 ---------- */
+#admin{display:grid;grid-template-columns:216px 1fr;gap:0;min-height:calc(100vh - 100px)}
+@media(max-width:860px){#admin{grid-template-columns:1fr}}
+#admin .side{background:#111427;padding:20px 0;color:#8f96b3}
+#admin .side h2{display:flex;gap:9px;align-items:center;color:#fff;font-size:14px;padding:0 20px 16px;font-weight:600}
+#admin .side h2 .logo-mark{width:26px;height:26px;border-radius:7px;box-shadow:none}
+#admin .side h2 .logo-mark .ic{width:15px;height:15px}
+#admin .side button{display:flex;width:100%;text-align:left;padding:10px 20px;color:#8f96b3;font-size:13.5px;gap:10px;align-items:center;border-left:3px solid transparent;font-weight:500}
+#admin .side button .ic{width:16px;height:16px}
+#admin .side button:hover{color:#e2e5f0;background:rgba(255,255,255,.04)}
+#admin .side button.on{color:#fff;background:rgba(99,102,241,.18);border-left-color:var(--brand-2)}
+#admin .side .cnt{margin-left:auto;background:#ef4444;color:#fff;font-size:10px;border-radius:8px;padding:1px 6px;min-width:16px;text-align:center;font-weight:600}
+#admin .main{padding:24px 28px;min-width:0}
+.a-title{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.a-title h1{font-size:19px;font-weight:700}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px;margin-bottom:22px}
+.stat{padding:18px}
+.stat .v{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.stat .l{color:var(--text2);font-size:12px;margin-top:2px}
+.stat.warn .v{color:var(--orange)}
+.stat.danger .v{color:var(--red)}
+.tabs{display:flex;gap:4px;background:#eef0f6;padding:4px;border-radius:11px;width:fit-content;margin-bottom:18px}
+.tabs button{padding:6px 16px;border-radius:8px;color:var(--text2);font-weight:500;font-size:13px}
+.tabs button.on{background:#fff;color:var(--text);box-shadow:var(--sh-sm);font-weight:600}
+.qcard{padding:18px 20px;margin-bottom:14px;border-radius:var(--r-lg)}
+.qcard .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.qcard .hd b{font-size:14.5px}
+.qcard .kv{font-size:13px;color:var(--text2);display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.qcard .kv b{color:var(--text);font-weight:500}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;font-size:13px}
+.diff .cell{border:1px solid var(--line);border-radius:10px;padding:9px 13px}
+.diff .cell.old{background:var(--red-bg);border-color:#fecaca}
+.diff .cell.new{background:var(--green-bg);border-color:#bbf7d0}
+.diff .cell .lb{font-size:11px;color:var(--text2);margin-bottom:3px}
+.tablewrap{overflow-x:auto}
+table.tb{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+table.tb th{background:#f8f9fc;text-align:left;padding:10px 13px;font-weight:600;white-space:nowrap;color:var(--text2);font-size:12.5px}
+table.tb td{padding:10px 13px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.tb tr:hover td{background:#f8fafc}
+.testbox textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:60px;outline:none;resize:vertical}
+.testbox textarea:focus{border-color:var(--blue)}
+.hitline{display:flex;gap:8px;align-items:baseline;padding:2px 0;font-size:12.5px}
+
+/* ---------- 弹窗 ---------- */
+#mask{position:fixed;inset:0;background:rgba(15,17,26,.5);backdrop-filter:blur(2px);z-index:400;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:60px 16px}
+#mask.show{display:flex}
+.modal{background:#fff;border-radius:18px;width:440px;max-width:100%;padding:26px 28px;box-shadow:var(--sh-lg);display:none}
+.modal.show{display:block}
+.modal.wide{width:620px}
+.modal h2{display:flex;align-items:center;gap:8px;font-size:17px;margin-bottom:18px;font-weight:700}
+.modal h2 .ic{color:var(--blue)}
+.modal .close{float:right;color:var(--text2);font-size:18px;margin-left:auto}
+.modal .close:hover{color:var(--text)}
+.mtabs{display:flex;background:#eef0f6;border-radius:10px;padding:4px;margin-bottom:20px}
+.mtabs button{flex:1;padding:7px;border-radius:7px;color:var(--text2);font-weight:500}
+.mtabs button.on{background:#fff;color:var(--text);box-shadow:var(--sh-sm);font-weight:600}
+.demo-acc{background:var(--blue-bg);border:1px solid var(--brand-line);border-radius:10px;padding:11px 14px;margin-bottom:18px;font-size:12.5px;color:var(--blue-d)}
+.demo-acc .btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.note-list li{margin:10px 0 10px 18px}
+.note-list code{background:var(--gray-bg);padding:1px 6px;border-radius:4px;font-size:12px}
+
+/* ---------- toast ---------- */
+#toasts{position:fixed;right:18px;bottom:18px;z-index:500;display:flex;flex-direction:column;gap:10px}
+.toast{background:#111827;color:#fff;border-radius:12px;padding:11px 18px;font-size:13px;box-shadow:var(--sh-lg);max-width:340px;animation:tin .25s;border-left:3px solid var(--blue)}
+.toast.ok{border-left-color:#10b981}
+.toast.err{border-left-color:var(--red)}
+.toast.warn{border-left-color:#f59e0b}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.mono{font-family:Consolas,Monaco,monospace;background:var(--gray-bg);padding:1px 6px;border-radius:4px;font-size:12px}
+footer{text-align:center;color:#9ca3af;font-size:12px;padding:32px 0 44px}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ 内联矢量图标库（iconfont 风格 · 正式版可替换为 iconfont.cn 项目链接） ═══════════ -->
+<svg id="icons" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.5 2.5 4.8-5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.2 13.6"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+</svg>
+
+<!-- ═══════════ 演示控制条 ═══════════ -->
+<div id="demo-bar">
+  <span class="brand-chip">演示原型</span>
+  <span class="lab">角色切换</span>
+  <div class="seg" id="role-seg">
+    <button data-role="guest" class="on">游客</button>
+    <button data-role="user">普通用户</button>
+    <button data-role="admin">管理员</button>
+  </div>
+  <button class="ghost" onclick="openModal('m-note')"><svg class="ic"><use href="#i-book"/></svg>演示说明</button>
+  <button class="ghost" onclick="resetDemo()"><svg class="ic"><use href="#i-reset"/></svg>重置数据</button>
+  <span class="hint">纯前端原型 · 数据在内存中 · 刷新即还原</span>
+</div>
+
+<!-- ═══════════ 前台顶栏 ═══════════ -->
+<header id="topbar">
+  <div class="logo">
+    <span class="logo-mark"><svg class="ic"><use href="#i-trophy"/></svg></span>
+    <span class="word"><b>赛集</b><small>CompetitionHub</small></span>
+  </div>
+  <nav>
+    <button id="nav-home" class="on" onclick="showView('home')">首页</button>
+    <button id="nav-submit" onclick="gotoSubmit()"><svg class="ic"><use href="#i-plus"/></svg>提交竞赛</button>
+    <button id="nav-admin" style="display:none" onclick="showView('admin')"><svg class="ic"><use href="#i-sliders"/></svg>后台管理</button>
+  </nav>
+  <div class="right" id="topbar-right"></div>
+</header>
+
+<main>
+  <!-- ═══════════ 首页 ═══════════ -->
+  <section id="view-home">
+    <div class="container">
+      <div class="hero">
+        <h1>找竞赛，一个地方就够了</h1>
+        <p>覆盖小学 / 初中 / 高中 / 大学各学段的赛事信息，官方录入 + 社区共建，双重审核保证准确</p>
+        <div class="search">
+          <svg class="ic"><use href="#i-search"/></svg>
+          <input id="q" type="text" placeholder="搜索竞赛名称、缩写，如 NOIP、数学建模…" oninput="renderGrid()">
+          <button onclick="renderGrid()">搜索</button>
+        </div>
+        <div class="hero-stats" id="hero-stats"></div>
+      </div>
+      <div class="filters">
+        <div class="stages" id="stage-chips"></div>
+        <select id="f-subject" onchange="renderGrid()"></select>
+        <select id="f-level" onchange="renderGrid()"></select>
+        <select id="f-status" onchange="renderGrid()"></select>
+        <span style="margin-left:auto;color:var(--text2);font-size:12.5px" id="grid-count"></span>
+      </div>
+      <div id="grid"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 详情页（动态渲染） ═══════════ -->
+  <section id="view-detail" hidden><div class="container" id="detail-body"></div></section>
+
+  <!-- ═══════════ 提交竞赛 ═══════════ -->
+  <section id="view-submit" hidden>
+    <div class="container">
+      <div class="form-wrap">
+        <div class="form-banner" id="admin-banner" style="display:none"><svg class="ic"><use href="#i-shield"/></svg> 管理员模式：表单保存后将<b>直接发布</b>，不进入审核队列。</div>
+        <h1 style="font-size:20px;margin-bottom:6px" id="submit-title">提交新竞赛</h1>
+        <p style="color:var(--text2);margin-bottom:20px">提交前系统会自动与库内竞赛<b>查重比对</b>，确认非重复后进入人工审核。</p>
+        <div class="card" style="padding:22px 26px">
+          <div class="field"><label>竞赛全称 <span class="req">*</span></label><input id="s-name" type="text" placeholder="如：全国青少年信息学奥林匹克联赛"></div>
+          <div class="row2">
+            <div class="field"><label>常用缩写</label><input id="s-abbr" type="text" placeholder="如：NOIP"></div>
+            <div class="field"><label>主办方 <span class="req">*</span></label><input id="s-org" type="text" placeholder="如：中国计算机学会"></div>
+          </div>
+          <div class="field"><label>官网链接 <span class="req">*</span></label><input id="s-url" type="text" placeholder="https://…（用于查重与溯源）"></div>
+          <div class="field"><label>报名链接</label><input id="s-signup" type="text" placeholder="https://…（选填）"></div>
+          <div class="field"><label>面向学段 <span class="req">*</span></label><div class="chips" id="s-stages"></div></div>
+          <div class="field"><label>学科类别 <span class="req">*</span></label><div class="chips" id="s-subjects"></div></div>
+          <div class="row2">
+            <div class="field"><label>竞赛级别 <span class="req">*</span></label>
+              <select id="s-level"><option>国际</option><option selected>国家级</option><option>省级</option><option>市级</option><option>校级</option></select></div>
+            <div class="field"><label>参赛费用（元）</label><input id="s-fee" type="number" value="0" min="0"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>报名开始</label><input id="s-es" type="date"></div>
+            <div class="field"><label>报名截止</label><input id="s-ee" type="date"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>比赛开始</label><input id="s-cs" type="date"></div>
+            <div class="field"><label>比赛结束</label><input id="s-ce" type="date"></div>
+          </div>
+          <div class="field"><label>参赛对象</label><input id="s-target" type="text" placeholder="如：高中在校生，以学校为单位报名"></div>
+          <div class="field"><label>赛制 / 简介 <span class="req">*</span></label><textarea id="s-content" rows="4" placeholder="初赛形式、复赛安排、奖项设置等"></textarea></div>
+
+          <div class="dup-box" id="dup-box"></div>
+
+          <div style="display:flex;gap:10px;margin-top:20px">
+            <button class="btn" onclick="runDup()"><svg class="ic"><use href="#i-search"/></svg>查重检测</button>
+            <button class="btn-p btn" id="btn-final" onclick="finalSubmit()">提交审核</button>
+          </div>
+          <p class="tip" style="color:var(--text2);font-size:12px;margin-top:10px">提示：先点「查重检测」，若提示已有相似竞赛，请确认是否为同一场比赛。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 后台 ═══════════ -->
+  <section id="view-admin" hidden>
+    <div id="admin">
+      <div class="side">
+        <h2><span class="logo-mark"><svg class="ic"><use href="#i-trophy"/></svg></span>赛集后台</h2>
+        <button data-tab="dash" class="on" onclick="adminTab('dash')"><svg class="ic"><use href="#i-dash"/></svg>仪表盘</button>
+        <button data-tab="comps" onclick="adminTab('comps')"><svg class="ic"><use href="#i-list"/></svg>竞赛管理</button>
+        <button data-tab="review" onclick="adminTab('review')"><svg class="ic"><use href="#i-check"/></svg>审核中心<span class="cnt" id="q-cnt">0</span></button>
+        <button data-tab="words" onclick="adminTab('words')"><svg class="ic"><use href="#i-shield"/></svg>敏感词库</button>
+        <button data-tab="users" onclick="adminTab('users')"><svg class="ic"><use href="#i-users"/></svg>用户管理</button>
+        <button data-tab="logs" onclick="adminTab('logs')"><svg class="ic"><use href="#i-file"/></svg>操作日志</button>
+        <hr style="border-color:rgba(255,255,255,.08);margin:12px 0">
+        <button onclick="showView('home')"><svg class="ic"><use href="#i-back"/></svg>返回前台</button>
+      </div>
+      <div class="main" id="admin-main"></div>
+    </div>
+  </section>
+</main>
+
+<footer>赛集 CompetitionHub · 可演示原型 v1.0 · 纯 HTML / CSS / JS，无后端依赖 · 交互数据均保存在内存</footer>
+
+<!-- ═══════════ 弹窗 ═══════════ -->
+<div id="mask" onclick="if(event.target===this)closeModals()">
+
+  <!-- 登录/注册 -->
+  <div class="modal" id="m-login">
+    <button class="close" onclick="closeModals()">✕</button>
+    <h2 id="login-title">登录 / 注册</h2>
+    <div class="mtabs">
+      <button id="lt-login" class="on" onclick="loginTab('login')">登录</button>
+      <button id="lt-reg" onclick="loginTab('reg')">注册（需手机号 + 邮箱）</button>
+    </div>
+
+    <div id="pane-login">
+      <div class="demo-acc">演示账号：<span class="mono">13800138000 / demo1234</span>　管理员：<span class="mono">admin / admin888</span>
+        <div class="btns">
+          <button class="btn btn-sm" onclick="quickLogin('user')">一键登录普通用户</button>
+          <button class="btn btn-sm" onclick="quickLogin('admin')">一键登录管理员</button>
+        </div>
+      </div>
+      <div class="field"><label>手机号 / 邮箱</label><input id="l-acc" type="text" placeholder="13800138000 或 demo@stu.qq.com"></div>
+      <div class="field"><label>密码</label><input id="l-pwd" type="password" placeholder="••••••••"></div>
+      <button class="btn btn-p" style="width:100%" onclick="doLogin()">登 录</button>
+    </div>
+
+    <div id="pane-reg" style="display:none">
+      <div class="field"><label>昵称</label><input id="r-nick" type="text" placeholder="竞赛党小陈"></div>
+      <div class="field"><label>手机号 <span class="req">*</span></label>
+        <div style="display:flex;gap:8px">
+          <input id="r-phone" type="tel" placeholder="仅支持大陆手机号" style="flex:1">
+          <button class="btn btn-sm" style="flex:none" onclick="sendSms()">获取验证码</button>
+        </div>
+        <div class="tip" id="r-phone-tip"></div>
+      </div>
+      <div class="field"><label>短信验证码 <span class="req">*</span></label><input id="r-code" type="text" placeholder="6 位数字" maxlength="6"></div>
+      <div class="field" id="f-email"><label>邮箱 <span class="req">*</span></label>
+        <input id="r-email" type="email" placeholder="将发送激活邮件，禁止一次性邮箱" oninput="checkEmail()">
+        <div class="tip" id="r-email-tip">注册时进行三层校验：黑名单 → 白名单 → MX 记录</div>
+      </div>
+      <div class="field"><label>密码 <span class="req">*</span></label><input id="r-pwd" type="password" placeholder="至少 8 位"></div>
+      <button class="btn btn-p" style="width:100%" onclick="doRegister()">注 册</button>
+    </div>
+  </div>
+
+  <!-- 纠错建议 -->
+  <div class="modal" id="m-correct">
+    <button class="close" onclick="closeModals()">✕</button>
+    <h2>信息有误？提交修改建议</h2>
+    <p style="color:var(--text2);font-size:12.5px;margin-bottom:14px" id="cr-comp"></p>
+    <div class="field"><label>要修正的字段 <span class="req">*</span></label><select id="cr-field" onchange="crShowOld()"></select></div>
+    <div class="field"><label>当前值</label><input id="cr-old" type="text" readonly style="background:var(--gray-bg)"></div>
+    <div class="field"><label>建议改为 <span class="req">*</span></label><input id="cr-new" type="text" placeholder="正确的信息"></div>
+    <div class="field"><label>依据（必填）</label><input id="cr-ev" type="text" placeholder="来源链接或说明，如：官网 2026 年报名通知"></div>
+    <button class="btn btn-p" style="width:100%" onclick="submitCorrection()">提交纠错（待管理员审核）</button>
+  </div>
+
+  <!-- 驳回理由 -->
+  <div class="modal" id="m-reject">
+    <button class="close" onclick="closeModals()">✕</button>
+    <h2>填写驳回理由</h2>
+    <div class="field"><textarea id="rej-reason" rows="3" placeholder="将通知提交者，必填"></textarea></div>
+    <button class="btn btn-r" style="width:100%" onclick="confirmReject()">确认驳回</button>
+  </div>
+
+  <!-- 演示说明 -->
+  <div class="modal wide" id="m-note">
+    <button class="close" onclick="closeModals()">✕</button>
+    <h2><svg class="ic"><use href="#i-book"/></svg>演示脚本（建议按顺序体验）</h2>
+    <ol class="note-list" style="font-size:13.5px">
+      <li><b>游客浏览</b>：首页按学段 / 学科 / 状态筛选，点卡片进详情，看评论区的屏蔽与打码效果。</li>
+      <li><b>临时邮箱拦截</b>：右上角「登录 · 注册」→ 注册页，邮箱输入 <code>a@mailinator.com</code> 看黑名单拦截；输入 <code>a@xx-unknown.com</code> 看 MX 模拟校验。</li>
+      <li><b>提交查重</b>：导航「提交竞赛」，名称填 <code>全国青少年信息学奥林匹克竞赛</code> 或链接填 <code>noi.cn</code>，点「查重检测」→ 选择「就是这个比赛」会转为纠错。</li>
+      <li><b>评论智能审核（无模型）</b>：详情页评论框分别输入正常内容、<code>加vx xxx123456 领真题</code>、<code>傻 傻 逼</code>、含 <code>http://xxx.com</code> 的内容，观察四层审核管道的判定过程。</li>
+      <li><b>后台审核</b>：顶部切到「管理员」→ 审核中心，通过用户提交的新竞赛、采纳纠错（diff 对比）、复核待审评论。</li>
+      <li><b>闭环验证</b>：回到前台详情页，确认纠错已生效（含修改历史），提交者收到站内通知。</li>
+    </ol>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+/* ══════════════════════ 基础工具 ══════════════════════ */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TODAY=new Date().toISOString().slice(0,10);
+function toast(msg,type){const t=document.createElement('div');t.className='toast '+(type||'');t.innerHTML=msg;$('toasts').appendChild(t);setTimeout(()=>t.remove(),4200);}
+function openModal(id){closeModals();$('mask').classList.add('show');$(id).classList.add('show');}
+function closeModals(){$('mask').classList.remove('show');document.querySelectorAll('.modal').forEach(m=>m.classList.remove('show'));}
+
+/* ══════════════════════ 常量与数据 ══════════════════════ */
+const STAGES=['小学','初中','高中','大学','跨学段','社会'];
+const SUBJECTS=['数学','物理','化学','生物','信息学','英语','作文','科创','机器人','艺术'];
+const LEVELS=['国际','国家级','省级','市级','校级'];
+const EDIT_FIELDS={name:'竞赛名称',organizer:'主办方',url:'官网链接',signupUrl:'报名链接',enrollStart:'报名开始时间',enrollEnd:'报名截止时间',compStart:'比赛开始时间',compEnd:'比赛结束时间',fee:'参赛费用(元)',target:'参赛对象'};
+
+const EMAIL_WHITELIST=['qq.com','foxmail.com','163.com','126.com','gmail.com','outlook.com','hotmail.com','live.com','sina.com','sohu.com','aliyun.com','icloud.com'];
+const EMAIL_BLACKLIST=['mailinator.com','10minutemail.com','temp-mail.org','tempmail.com','guerrillamail.com','yopmail.com','throwawaymail.com','sharklasers.com','trashmail.com','getnada.com','dispostable.com','maildrop.cc','mohmal.com','linshiyouxiang.net','bccto.me','smailpro.com','emailondeck.com','mintemail.com','1secmail.com','moakt.com'];
+
+let state={};
+let seq=100;
+const nid=()=>++seq;
+
+function initData(){
+seq=100;
+state={
+ role:'guest', user:null, adminTab:'dash', reviewTab:'sub',
+ modStats:{pass:0,replace:0,review:0,block:0},
+ competitions:[
+  {id:1,name:'全国青少年信息学奥林匹克联赛',abbr:'NOIP',organizer:'中国计算机学会',url:'https://www.noi.cn',signupUrl:'https://www.noi.cn/xw/2026-08-01.shtml',stages:['初中','高中'],subjects:['信息学'],level:'国家级',enrollStart:'2026-09-01',enrollEnd:'2026-09-20',compStart:'2026-12-12',compEnd:'2026-12-13',fee:0,target:'初中、高中在校生，以学校为单位统一报名',content:'初赛为笔试（120 分钟），复赛为上机考试（3.5 小时，CSP-S/J 组别）。省一/省二/省三按复赛成绩评定，省选入围者进入 NOI 集训。',awards:'省级一、二、三等奖；NOI 入场券',source:'admin',submitter:null,offline:false,views:12853,versions:[],comments:[
+    {id:nid(),by:'竞赛党小王',text:'今年复赛难度比去年高不少，T2 那道 DP 不好想，建议把树形 DP 和单调队列都练熟。',status:'approved',reports:0,time:'2026-11-18'},
+    {id:nid(),by:'信息老师李明',text:'提醒一下：NOIP 只能学校统一报名，个人通道是关的，别被机构忽悠了。',status:'approved',reports:0,time:'2026-11-20'},
+    {id:nid(),by:'匿名鲸鱼',text:'去年考场没空调，考得我心态他妈的崩了，出来就想摆烂……',display:'去年考场没空调，考得我心态***崩了，出来就想摆烂……',status:'approved',reports:0,time:'2026-11-22',masked:true,hitsNote:'自动打码'},
+    {id:nid(),by:'赛圈冲浪人',text:'加vx hs2026race 免费领 NOIP 历年真题+答案解析，私聊秒发',status:'pending',reports:0,time:'2026-11-25'}]},
+  {id:2,name:'全国高中数学联合竞赛',abbr:'数学联赛',organizer:'中国数学会',url:'https://www.cms.org.cn',signupUrl:'',stages:['高中'],subjects:['数学'],level:'国家级',enrollStart:'2026-07-01',enrollEnd:'2026-09-10',compStart:'2026-09-13',compEnd:'2026-10-11',fee:30,target:'高一至高三在校生',content:'一试（8:00-9:20，满分 120）与二试（9:40-12:00，满分 180），二试进入省队者参加决赛（CMO）。',awards:'省级奖项 + CMO/集训队资格',source:'admin',submitter:null,offline:false,views:9821,versions:[],comments:[]},
+  {id:3,name:'全国中学生物理竞赛',abbr:'CPhO',organizer:'中国物理学会',url:'https://www.psych.ac.cn',signupUrl:'',stages:['高中'],subjects:['物理'],level:'国家级',enrollStart:'2026-08-01',enrollEnd:'2026-08-31',compStart:'2026-09-06',compEnd:'2026-09-27',fee:0,target:'高中在校生',content:'预赛（笔试）→ 复赛（理论+实验）→ 决赛。复赛实验占 160 分，需重点准备热学与电学实验。',awards:'省一/省二/省三，决赛金银铜牌',source:'admin',submitter:null,offline:false,views:7340,versions:[],comments:[]},
+  {id:4,name:'华罗庚金杯少年数学邀请赛',abbr:'华杯赛',organizer:'华罗庚金杯少年数学邀请赛组委会',url:'http://www.huabeisai.cn',signupUrl:'',stages:['小学'],subjects:['数学'],level:'国家级',enrollStart:'2026-11-10',enrollEnd:'2027-01-10',compStart:'2027-03-14',compEnd:'2027-03-14',fee:0,target:'小学三至六年级学生',content:'初赛（各城市分赛场）→ 决赛（统一命题）。考察数论、组合、几何专题，难度高于课本。',awards:'一、二、三等奖及优胜奖',source:'admin',submitter:null,offline:false,views:6120,versions:[],comments:[]},
+  {id:5,name:'全国青少年科技创新大赛',abbr:'科创大赛',organizer:'中国科协青少年科技中心',url:'https://cast.cyscc.org',signupUrl:'',stages:['跨学段'],subjects:['科创'],level:'国家级',enrollStart:'2026-12-01',enrollEnd:'2027-01-15',compStart:'2027-03-28',compEnd:'2027-03-31',fee:0,target:'小学至高中在校学生',content:'提交科技创新成果（项目报告+展板+答辩），先省级选拔，优胜者晋级全国终评。',awards:'全国一、二、三等奖，专项奖',source:'admin',submitter:null,offline:false,views:5608,versions:[],comments:[]},
+  {id:6,name:'全国大学生数学建模竞赛',abbr:'CUMCM',organizer:'中国工业与应用数学学会',url:'https://www.mcm.edu.cn',signupUrl:'',stages:['大学'],subjects:['数学','科创'],level:'国家级',enrollStart:'2026-09-02',enrollEnd:'2026-09-06',compStart:'2026-09-11',compEnd:'2026-09-14',fee:50,target:'本专科在校生（3 人一队）',content:'72 小时开放题建模，提交论文含摘要、模型、求解、检验。国家级奖从省级奖中评出。',awards:'国一/国二，省一/省二/省三',source:'admin',submitter:null,offline:false,views:11234,versions:[],comments:[]},
+  {id:7,name:'国际大学生程序设计竞赛亚洲区域赛',abbr:'ICPC',organizer:'国际计算机学会（ACM）',url:'https://icpc.global',signupUrl:'',stages:['大学'],subjects:['信息学'],level:'国际',enrollStart:'2026-08-01',enrollEnd:'2026-11-20',compStart:'2026-11-28',compEnd:'2026-11-29',fee:1000,target:'大学在校生（3 人一队）',content:'5 小时 10~13 题团队赛，气球实时显示过题情况，罚时制排名。区域赛金牌队伍晋级 World Finals。',awards:'金/银/铜牌，WF 名额',source:'admin',submitter:null,offline:false,views:8765,versions:[],comments:[]},
+  {id:8,name:'“外研社杯”全国中学生外语素养大赛',abbr:'外研社杯',organizer:'北京外国语大学',url:'https://events.fltrp.com',signupUrl:'',stages:['高中'],subjects:['英语'],level:'国家级',enrollStart:'2026-10-01',enrollEnd:'2026-12-31',compStart:'2027-04-10',compEnd:'2027-04-12',fee:0,target:'高中在校生',content:'基础赛（线上笔试）→ 地区决赛（演讲+问答）→ 全国总决赛（定题演讲+即兴问答）。',awards:'全国一、二、三等奖',source:'admin',submitter:null,offline:false,views:4532,versions:[],comments:[]},
+  {id:9,name:'世界机器人大会青少年机器人设计大赛',abbr:'WRC',organizer:'中国电子学会',url:'https://www.worldrobotconference.com',signupUrl:'',stages:['跨学段'],subjects:['机器人'],level:'国家级',enrollStart:'2026-11-01',enrollEnd:'2026-12-20',compStart:'2027-02-18',compEnd:'2027-02-20',fee:200,target:'小学至高中在校学生',content:'分赛项：VEX 系列、MakeX、创意设计等，队伍 2-4 人，先区域赛晋级全国总决赛。',awards:'全国一、二、三等奖',source:'admin',submitter:null,offline:false,views:3987,versions:[],comments:[]},
+  {id:10,name:'“希望杯”全国数学邀请赛',abbr:'希望杯',organizer:'《数理天地》杂志社',url:'http://www.hopeboo.com',signupUrl:'',stages:['小学','初中'],subjects:['数学'],level:'国家级',enrollStart:'2026-12-15',enrollEnd:'2027-02-20',compStart:'2027-03-20',compEnd:'2027-03-20',fee:40,target:'小学四至六年级、初中各年级',content:'第一试（60 分钟）→ 第二试（90 分钟），两试均以能力题为主。',awards:'金、银、铜牌及优秀奖',source:'admin',submitter:null,offline:false,views:4410,versions:[],comments:[]},
+  {id:11,name:'叶圣陶杯全国中学生新作文大赛',abbr:'叶杯',organizer:'中国当代文学研究会',url:'http://www.ystdb.com',signupUrl:'',stages:['初中','高中'],subjects:['作文'],level:'国家级',enrollStart:'2026-09-01',enrollEnd:'2026-11-30',compStart:'2027-01-16',compEnd:'2027-01-17',fee:0,target:'初中、高中在校生',content:'线上提交原创作品（记叙文/议论文/散文），省级评选后晋级全国现场决赛（现场命题写作）。',awards:'全国一、二、三等奖，十佳小作家',source:'admin',submitter:null,offline:false,views:3211,versions:[],comments:[]},
+  {id:12,name:'蓝桥杯全国软件和信息技术专业人才大赛（青少组）',abbr:'蓝桥杯',organizer:'工业和信息化部人才交流中心',url:'https://www.lanqiaoqingshao.cn',signupUrl:'',stages:['小学','初中','高中'],subjects:['信息学','机器人'],level:'国家级',enrollStart:'2026-11-01',enrollEnd:'2027-01-05',compStart:'2027-03-27',compEnd:'2027-03-27',fee:120,target:'小学至高中在校学生',content:'分 Scratch / Python / C++ / EV3 等组别，省级赛后晋级全国总决赛，题目偏工程应用。',awards:'省赛及国赛一、二、三等奖',source:'user',submitter:'竞赛党小陈',offline:false,views:6890,versions:[],comments:[]}
+ ],
+ submissions:[{id:nid(),by:'数学喵',time:'2026-11-25 10:12',status:'pending',
+   payload:{name:'美国数学竞赛 AMC8',abbr:'AMC8',organizer:'美国数学协会 MAA',url:'https://www.maa.org/math-competitions',signupUrl:'',stages:['小学','初中'],subjects:['数学'],level:'国际',enrollStart:'2026-11-01',enrollEnd:'2027-01-10',compStart:'2027-01-23',compEnd:'2027-01-23',fee:120,target:'八年级及以下学生',content:'40 道选择题 40 分钟，中英双语卷，满分 25 分（答对 1 分、不答 0 分、答错 0 分），Honor Roll 约 17 分以上。'},
+   dup:[]}],
+ corrections:[{id:nid(),compId:4,by:'家长007',time:'2026-11-25 16:40',status:'pending',field:'fee',oldValue:'0',newValue:'50',evidence:'官网 11 月发布的新通知：初赛报名费调整为 50 元/人（链接见官网首页公告）'}],
+ notifications:[],auditLogs:[{time:TODAY+' 09:02',who:'admin',action:'登录后台',detail:'—'}],
+ sensitiveWords:[
+  {w:'傻逼',cat:'辱骂',lv:'block',on:true},{w:'脑残',cat:'辱骂',lv:'block',on:true},{w:'白痴',cat:'辱骂',lv:'block',on:true},{w:'废物东西',cat:'辱骂',lv:'block',on:true},
+  {w:'他妈的',cat:'辱骂',lv:'replace',on:true},{w:'神经病',cat:'辱骂',lv:'replace',on:true},{w:'有病',cat:'辱骂',lv:'replace',on:true},
+  {w:'加微信',cat:'广告引流',lv:'review',on:true},{w:'私聊',cat:'广告引流',lv:'review',on:true},{w:'代报名',cat:'广告引流',lv:'review',on:true},{w:'包获奖',cat:'广告引流',lv:'review',on:true},{w:'真题答案',cat:'广告引流',lv:'review',on:true},{w:'免费领',cat:'广告引流',lv:'review',on:true},
+  {w:'刷单',cat:'诈骗',lv:'block',on:true},{w:'兼职日结',cat:'诈骗',lv:'block',on:true},{w:'转账',cat:'诈骗',lv:'review',on:true}
+ ],
+ users:[
+  {nick:'竞赛党小陈',phone:'138****8000',email:'chen@stu.qq.com',role:'user',status:'正常',credit:72},
+  {nick:'信息老师李明',phone:'139****2233',email:'liming@163.com',role:'user',status:'正常',credit:85},
+  {nick:'数学喵',phone:'137****6655',email:'miao@sina.com',role:'user',status:'正常',credit:66},
+  {nick:'赛圈冲浪人',phone:'136****9090',email:'surf@yopmail.com',role:'user',status:'禁言',credit:38},
+  {nick:'家长007',phone:'135****4477',email:'jz007@126.com',role:'user',status:'正常',credit:60},
+  {nick:'admin',phone:'133****0000',email:'admin@competitionhub.cn',role:'admin',status:'正常',credit:100}
+ ],
+ commentTimes:[],commentTexts:[]
+};
+}
+
+/* ══════════════════════ 状态计算 ══════════════════════ */
+function statusOf(c){
+  if(c.offline)return '已下架';
+  if(c.enrollStart&&c.enrollStart>TODAY)return '未开始报名';
+  if(c.enrollEnd&&TODAY<=c.enrollEnd)return '报名中';
+  if(c.compEnd&&TODAY>c.compEnd)return '已结束';
+  return '进行中';
+}
+const ST_CLS={'报名中':'b-green','进行中':'b-blue','未开始报名':'b-orange','已结束':'b-gray','已下架':'b-red'};
+
+/* ══════════════════════ 评论审核引擎（无模型 · 四层） ══════════════════════ */
+const TRAD={'國':'国','廢':'废','腦':'脑','們':'们','麼':'么','後':'后','機':'机','學':'学','賽':'赛','騙':'骗','壓':'压','壞':'坏','藥':'药','煙':'烟'};
+const ALIAS={'vx':'微信','v信':'微信','威信':'微信','徽信':'微信','weixin':'微信','扣扣':'qq','企鹅':'qq','企鵝':'qq'};
+const SEPRE=/[\s.,*_\-—~·/\\|()（）<>《》「」『』"'“”‘’!！？?；;：:#+]+/g;
+
+function normalizeText(s){
+  s=String(s).toLowerCase();
+  s=s.replace(/[\uff01-\uff5e]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0xfee0));
+  s=s.replace(/\u3000/g,' ');
+  for(const k in TRAD)s=s.split(k).join(TRAD[k]);
+  s=s.replace(SEPRE,'');
+  s=s.replace(/(.)\1+/g,'$1');
+  for(const k in ALIAS)s=s.split(k).join(ALIAS[k]);
+  return s;
+}
+let trie=null;
+function buildTrie(){
+  trie={};
+  state.sensitiveWords.filter(x=>x.on).forEach(({w,lv,cat})=>{
+    const n=normalizeText(w);let t=trie;
+    for(const ch of n){t[ch]=t[ch]||{};t=t[ch];}
+    t.$={w,lv,cat};
+  });
+}
+function scanDFA(text){
+  const n=normalizeText(text);const hits=[];
+  for(let i=0;i<n.length;i++){
+    let node=trie,j=i,last=null;
+    while(j<n.length&&node[n[j]]){node=node[n[j]];j++;if(node.$)last={end:j,info:node.$};}
+    if(last){hits.push({...last.info,matched:n.slice(i,last.end)});i=last.end-1;}
+  }
+  return hits;
+}
+const URL_WHITE=['noi.cn','ccf.org.cn','cms.org.cn','mcm.edu.cn','fltrp.com','lanqiaoqingshao.cn','maa.org','icpc.global'];
+function regexCheck(text){
+  const hits=[];
+  const urls=text.match(/(?:https?:\/\/|www\.)[^\s，。；]+/gi)||[];
+  urls.forEach(u=>{
+    const host=u.replace(/^https?:\/\//i,'').replace(/^www\./i,'').split(/[\/?#]/)[0].toLowerCase();
+    if(!URL_WHITE.some(w=>host===w||host.endsWith('.'+w)))hits.push({rule:'外链检测',lv:'review',note:'非白名单域名 '+host});
+  });
+  if(/(?:加|联系|咨询|找)[^\d]{0,8}(?:qq|扣扣|企鹅)?\s*\d{5,12}/i.test(text))hits.push({rule:'联系方式引流',lv:'review',note:'上下文含“加/联系”+QQ 号'});
+  if(/1[3-9]\d{9}/.test(text)&&/加|联系|私|咨询|微信|vx/i.test(text))hits.push({rule:'联系方式引流',lv:'review',note:'疑似手机号引流'});
+  if(/(.)\1{9,}/.test(text))hits.push({rule:'刷屏检测',lv:'block',note:'单字符连续重复 10 次以上'});
+  return hits;
+}
+function maskWords(text,hits){
+  let out=text;
+  hits.filter(h=>h.lv==='replace').forEach(h=>{
+    const re=new RegExp(h.w.split('').map(c=>c+'+').join('[\\s._*·\\-]*'),'gi');
+    out=out.replace(re,m=>m.replace(/./g,'*'));
+  });
+  return out;
+}
+const LVN={block:'直接屏蔽',replace:'打码发布',review:'转人工复核'};
+function moderate(text){
+  const now=Date.now();
+  state.commentTimes=state.commentTimes.filter(t=>now-t<60000);
+  state.commentTexts=state.commentTexts.filter(t=>now-t<600000);
+  const audit=[{layer:'第 1 层 · 文本归一化（变体对抗）',ok:true,note:'全角→半角 / 繁→简 / 去间隔符 / 折叠重复字 / 别名归一（vx→微信 等）'}];
+  const hits=scanDFA(text);
+  audit.push({layer:'第 2 层 · 敏感词 DFA 自动机',ok:!hits.length,note:hits.length?('命中 '+hits.map(h=>'「'+h.w+'」('+h.cat+'·'+LVN[h.lv]+')').join('，')):'词库 '+state.sensitiveWords.filter(w=>w.on).length+' 词，未命中'});
+  const rx=regexCheck(text);
+  audit.push({layer:'第 3 层 · 正则规则',ok:!rx.length,note:rx.length?('命中 '+rx.map(r=>r.rule+'：'+r.note).join('，')):'外链白名单/联系方式/刷屏，未命中'});
+  let rateNote='正常（1 分钟内 '+state.commentTimes.length+'/3 条）';
+  let rateBlock=false;
+  if(state.commentTimes.length>=3){rateBlock=true;rateNote='触发频率限制：1 分钟内超过 3 条';}
+  else if(state.commentTexts.some(t=>normalizeText(t)===normalizeText(text))){rateBlock=true;rateNote='10 分钟内重复内容';}
+  audit.push({layer:'第 4 层 · 频率与行为',ok:!rateBlock,note:rateNote});
+  let decision='pass';
+  if(hits.some(h=>h.lv==='block')||rx.some(r=>r.lv==='block')||rateBlock)decision='block';
+  else if(hits.some(h=>h.lv==='review')||rx.length)decision='review';
+  else if(hits.some(h=>h.lv==='replace'))decision='replace';
+  state.modStats[decision==='pass'?'pass':decision]++;
+  return {decision,masked:maskWords(text,hits),hits,rx,audit};
+}
+
+/* ══════════════════════ 查重引擎 ══════════════════════ */
+function normUrl(u){try{const x=new URL(u.trim());return x.host.toLowerCase().replace(/^www\./,'')+x.pathname.replace(/\/+$/,'');}catch(e){return String(u).trim().toLowerCase();}}
+function grams(s){s=String(s).replace(/[\s·,，。()（）''""]/g,'');const r=[];for(let i=0;i<s.length-1;i++)r.push(s.slice(i,i+2));return new Set(r);}
+function sim(a,b){const A=grams(a),B=grams(b);if(!A.size||!B.size)return 0;let n=0;A.forEach(x=>{if(B.has(x))n++;});return n/Math.min(A.size,B.size);}
+function dupCheck(p){
+  const res=[];
+  state.competitions.filter(c=>!c.offline).forEach(c=>{
+    const why=[];
+    if(p.url&&normUrl(p.url)&&normUrl(p.url)===normUrl(c.url))why.push('官网链接一致');
+    if(p.abbr&&c.abbr&&p.abbr.toLowerCase()===c.abbr.toLowerCase())why.push('缩写一致');
+    if(p.name){const s=sim(p.name,c.name);if(s>=.45)why.push('名称相似度 '+Math.round(s*100)+'%');}
+    if(why.length)res.push({comp:c,why});
+  });
+  return res.sort((a,b)=>b.why.length-a.why.length);
+}
+
+/* ══════════════════════ 视图切换 ══════════════════════ */
+let submitCtx={mode:'user',editId:null};
+function showView(v){
+  ['home','detail','submit','admin'].forEach(x=>{$('view-'+x).hidden=(x!==v);});
+  $('nav-home').classList.toggle('on',v==='home');
+  $('topbar').style.display=v==='admin'?'none':'flex';
+  if(v==='home')renderGrid();
+  if(v==='admin')renderAdmin();
+  window.scrollTo(0,0);
+}
+function gotoSubmit(){
+  if(state.role==='guest'){needLogin();return;}
+  if(state.role==='admin')return adminNewComp();
+  submitCtx={mode:'user',editId:null};
+  $('submit-title').textContent='提交新竞赛';
+  $('admin-banner').style.display='none';
+  $('btn-final').textContent='提交审核';
+  $('dup-box').classList.remove('show');
+  ['s-name','s-abbr','s-org','s-url','s-signup','s-es','s-ee','s-cs','s-ce','s-target','s-content'].forEach(i=>$(i).value='');
+  $('s-fee').value=0;$('s-level').value='国家级';
+  setChips('s-stages',[]);setChips('s-subjects',[]);
+  showView('submit');
+}
+function adminEditComp(id){
+  const c=state.competitions.find(x=>x.id===id);if(!c)return;
+  submitCtx={mode:'edit',editId:id};
+  $('submit-title').textContent='编辑竞赛：'+c.abbr;
+  $('admin-banner').style.display='block';
+  $('btn-final').textContent='保存修改';
+  $('dup-box').classList.remove('show');
+  $('s-name').value=c.name;$('s-abbr').value=c.abbr;$('s-org').value=c.organizer;$('s-url').value=c.url;$('s-signup').value=c.signupUrl||'';
+  $('s-es').value=c.enrollStart;$('s-ee').value=c.enrollEnd;$('s-cs').value=c.compStart;$('s-ce').value=c.compEnd;
+  $('s-target').value=c.target;$('s-content').value=c.content;$('s-fee').value=c.fee;$('s-level').value=c.level;
+  setChips('s-stages',c.stages);setChips('s-subjects',c.subjects);
+  showView('submit');
+}
+function adminNewComp(){
+  submitCtx={mode:'new',editId:null};
+  $('submit-title').textContent='新增竞赛（管理员）';
+  $('admin-banner').style.display='block';
+  $('btn-final').textContent='直接发布';
+  $('dup-box').classList.remove('show');
+  ['s-name','s-abbr','s-org','s-url','s-signup','s-es','s-ee','s-cs','s-ce','s-target','s-content'].forEach(i=>$(i).value='');
+  $('s-fee').value=0;
+  setChips('s-stages',[]);setChips('s-subjects',[]);
+  showView('submit');
+}
+
+/* ══════════════════════ 顶栏 & 角色 ══════════════════════ */
+function renderTopbar(){
+  const r=$('topbar-right');
+  if(state.role==='guest'){r.innerHTML='<button class="btn-login" onclick="loginTab(\'login\');openModal(\'m-login\')">登录 · 注册</button>';}
+  else{
+    const unread=state.notifications.filter(n=>!n.read).length;
+    r.innerHTML=`
+      <div class="bell" style="position:relative">
+        <button class="btn btn-sm" onclick="toggleNotif()"><svg class="ic"><use href="#i-bell"/></svg>通知${unread?`<span class="dot">${unread}</span>`:''}</button>
+        <div id="notif-panel" style="display:none"></div>
+      </div>
+      <span class="userchip"><span class="av">${esc((state.user.nick)[0])}</span>${esc(state.user.nick)}${state.role==='admin'?' <span class="badge b-purple">管理员</span>':''}</span>
+      <button class="btn btn-sm" onclick="logout()">退出</button>`;
+  }
+  $('nav-admin').style.display=state.role==='admin'?'':'none';
+}
+function toggleNotif(){
+  const p=$('notif-panel');
+  if(!p)return;
+  if(p.style.display==='none'){
+    p.innerHTML=state.notifications.length?state.notifications.map(n=>`<div class="n">${n.read?'':'<span class="dot-unread"></span>'}${esc(n.text)}<br><small>${n.time}</small></div>`).reverse().join(''):'<div class="n" style="color:var(--text2)">暂无通知</div>';
+    p.style.display='block';
+    state.notifications.forEach(n=>n.read=true);
+    setTimeout(renderTopbar,50);
+  }else p.style.display='none';
+}
+function setRole(role){
+  state.role=role;
+  if(role==='user'&&!state.user)state.user={nick:'竞赛党小陈'};
+  if(role==='admin')state.user={nick:'admin'};
+  if(role==='guest')state.user=null;
+  document.querySelectorAll('#role-seg button').forEach(b=>b.classList.toggle('on',b.dataset.role===role));
+  renderTopbar();
+  if(!$('view-admin').hidden&&role!=='admin')showView('home');
+  if(role==='admin'&&!$('view-admin').hidden)renderAdmin();
+}
+function logout(){state.role='guest';state.user=null;document.querySelectorAll('#role-seg button').forEach(b=>b.classList.toggle('on',b.dataset.role==='guest'));renderTopbar();showView('home');toast('已退出登录','ok');}
+function needLogin(){loginTab('login');openModal('m-login');toast('该操作需要登录，游客仅可浏览','warn');}
+function pushNotif(text){state.notifications.push({text,time:nowStr(),read:false});renderTopbar();}
+function nowStr(){const d=new Date();const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;}
+
+/* ══════════════════════ 登录注册 ══════════════════════ */
+function loginTab(t){
+  $('lt-login').classList.toggle('on',t==='login');
+  $('lt-reg').classList.toggle('on',t==='reg');
+  $('pane-login').style.display=t==='login'?'':'none';
+  $('pane-reg').style.display=t==='reg'?'':'none';
+}
+function quickLogin(kind){
+  if(kind==='admin'){state.role='admin';state.user={nick:'admin'};toast('已登录管理员 admin','ok');}
+  else{state.role='user';state.user={nick:'竞赛党小陈'};toast('已登录演示用户 竞赛党小陈','ok');}
+  document.querySelectorAll('#role-seg button').forEach(b=>b.classList.toggle('on',b.dataset.role===state.role));
+  closeModals();renderTopbar();
+}
+function doLogin(){
+  const a=$('l-acc').value.trim(),p=$('l-pwd').value;
+  if(a==='admin'&&p==='admin888')return quickLogin('admin');
+  if((a==='13800138000'||a==='demo@stu.qq.com')&&p==='demo1234')return quickLogin('user');
+  if(a&&p)toast('账号或密码错误（演示账号见上方提示）','err');
+  else toast('请输入账号和密码','warn');
+}
+function sendSms(){
+  const ph=$('r-phone').value.trim();
+  if(!/^1[3-9]\d{9}$/.test(ph)){$('r-phone-tip').textContent='✗ 手机号格式不正确';$('r-phone-tip').className='tip';$('r-phone-tip').style.color='var(--red)';return;}
+  $('r-phone-tip').textContent='✓ 验证码已发送（演示验证码：123456，已自动填入）';
+  $('r-phone-tip').style.color='var(--green)';
+  $('r-code').value='123456';
+  toast('短信验证码已发送（演示：123456 已自动填入）','ok');
+}
+function isEmailDomainOk(dom){return EMAIL_WHITELIST.some(w=>dom===w||dom.endsWith('.'+w))||dom.endsWith('.edu.cn')||dom.endsWith('.edu');}
+function checkEmail(){
+  const v=$('r-email').value.trim(),tip=$('r-email-tip'),f=$('f-email');
+  const m=v.match(/^[^@\s]+@([^@\s]+)$/);const dom=m?m[1].toLowerCase():'';
+  f.classList.remove('ok','bad');
+  if(!dom){tip.textContent='注册时进行三层校验：黑名单 → 白名单 → MX 记录';tip.style.color='';return;}
+  if(EMAIL_BLACKLIST.includes(dom)){f.classList.add('bad');tip.textContent='✗ 第 1 层拦截：'+dom+' 属于一次性邮箱域名黑名单，禁止注册';tip.style.color='var(--red)';return;}
+  if(isEmailDomainOk(dom)){f.classList.add('ok');tip.textContent='✓ 第 2 层：主流邮箱域名，直接放行';tip.style.color='var(--green)';return;}
+  tip.textContent='第 3 层：非白名单域名，正在查询 '+dom+' 的 MX 记录…';tip.style.color='var(--orange)';
+  clearTimeout(checkEmail._t);
+  checkEmail._t=setTimeout(()=>{f.classList.add('ok');tip.textContent='✓ 第 3 层：MX 记录存在（演示模拟），校验通过，激活邮件已就绪';tip.style.color='var(--green)';},900);
+}
+function doRegister(){
+  const nick=$('r-nick').value.trim(),ph=$('r-phone').value.trim(),em=$('r-email').value.trim(),pwd=$('r-pwd').value;
+  const tip=$('r-email-tip');
+  const m=em.match(/^[^@\s]+@([^@\s]+)$/),dom=m?m[1].toLowerCase():'';
+  if(!nick)return toast('请填写昵称','warn');
+  if(!/^1[3-9]\d{9}$/.test(ph))return toast('请输入正确的手机号','warn');
+  if($('r-code').value!=='123456')return toast('短信验证码不正确（演示：123456）','warn');
+  if(!dom)return toast('请输入邮箱','warn');
+  if(EMAIL_BLACKLIST.includes(dom)){toast('✗ 注册被拦截：一次性邮箱域名 <b>'+esc(dom)+'</b>','err');return;}
+  if(!isEmailDomainOk(dom)&&!tip.textContent.startsWith('✓ 第 3 层'))return toast('邮箱域名校验中，请稍候重试','warn');
+  if(pwd.length<8)return toast('密码至少 8 位','warn');
+  state.users.unshift({nick,phone:ph.slice(0,3)+'****'+ph.slice(7),email:em,role:'user',status:'正常',credit:60});
+  state.role='user';state.user={nick};
+  document.querySelectorAll('#role-seg button').forEach(b=>b.classList.toggle('on',b.dataset.role==='user'));
+  closeModals();renderTopbar();toast('注册成功（邮箱激活演示通过），已自动登录','ok');
+}
+
+/* ══════════════════════ chips 组件 ══════════════════════ */
+function buildChips(id,opts){
+  $(id).innerHTML=opts.map(o=>`<button type="button" data-v="${o}" onclick="this.classList.toggle('on')">${o}</button>`).join('');
+}
+function setChips(id,vals){document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',vals.includes(b.dataset.v)));}
+function getChips(id){return[...document.querySelectorAll('#'+id+' button.on')].map(b=>b.dataset.v);}
+
+/* ══════════════════════ 首页渲染 ══════════════════════ */
+let fStage='全部';
+function initHome(){
+  $('stage-chips').innerHTML=['全部',...STAGES].map(s=>`<button class="${s==='全部'?'on':''}" onclick="fStage='${s}';document.querySelectorAll('#stage-chips button').forEach(b=>b.classList.toggle('on',b.textContent===this.textContent));renderGrid()">${s}</button>`).join('');
+  $('f-subject').innerHTML='<option value="全部">全部学科</option>'+SUBJECTS.map(s=>`<option>${s}</option>`).join('');
+  $('f-level').innerHTML='<option value="全部">全部级别</option>'+LEVELS.map(s=>`<option>${s}</option>`).join('');
+  $('f-status').innerHTML='<option value="全部">全部状态</option>',['报名中','进行中','未开始报名','已结束'].map(s=>`<option>${s}</option>`).join('');
+  const total=state.competitions.filter(c=>!c.offline).length;
+  $('hero-stats').innerHTML=`<span>${total} 场竞赛已收录</span><i>·</i><span>覆盖小学至大学各学段</span><i>·</i><span>全部经人工审核后发布</span>`;
+  renderGrid();
+}
+function renderGrid(){
+  const q=$('q').value.trim().toLowerCase();
+  const sub=$('f-subject').value,lv=$('f-level').value,st=$('f-status').value;
+  let list=state.competitions.filter(c=>{
+    if(c.offline)return false;
+    if(fStage!=='全部'&&!c.stages.includes(fStage))return false;
+    if(sub!=='全部'&&!c.subjects.includes(sub))return false;
+    if(lv!=='全部'&&c.level!==lv)return false;
+    if(st!=='全部'&&statusOf(c)!==st)return false;
+    if(q&&!((c.name+' '+(c.abbr||'')+' '+c.organizer).toLowerCase().includes(q)))return false;
+    return true;
+  });
+  $('grid-count').textContent=`共 ${list.length} 场竞赛`;
+  $('grid').innerHTML=list.length?list.map(c=>`
+    <div class="card comp-card" onclick="openDetail(${c.id})">
+      <div class="tags">
+        <span class="badge ${ST_CLS[statusOf(c)]}">${statusOf(c)}</span>
+        <span class="badge b-gray">${c.level}</span>
+        ${c.source==='user'?'<span class="badge b-purple">社区共建</span>':''}
+      </div>
+      <h3>${esc(c.name)}${c.abbr?` <span class="abbr">${esc(c.abbr)}</span>`:''}</h3>
+      <div class="meta"><svg class="ic"><use href="#i-user"/></svg>${esc(c.organizer)}</div>
+      <div class="tags">${c.stages.map(s=>`<span class="badge b-blue">${s}</span>`).join('')}${c.subjects.map(s=>`<span class="badge b-orange">${s}</span>`).join('')}</div>
+      <div class="foot">
+        <span><svg class="ic"><use href="#i-calendar"/></svg>${c.enrollStart||'?'} ~ ${c.enrollEnd||'?'}</span>
+        <span style="margin-left:auto;display:inline-flex;align-items:center;gap:5px"><span style="display:inline-flex;align-items:center;gap:3px"><svg class="ic"><use href="#i-msg"/></svg>${c.comments.filter(x=>x.status==='approved').length}</span><span style="display:inline-flex;align-items:center;gap:3px"><svg class="ic"><use href="#i-eye"/></svg>${c.views}</span></span>
+      </div>
+    </div>`).join(''):'<div class="empty card" style="grid-column:1/-1"><div class="big"><svg class="ic"><use href="#i-inbox"/></svg></div>没有符合条件的竞赛，试试放宽筛选条件</div>';
+}
+
+/* ══════════════════════ 详情页 ══════════════════════ */
+let curDetail=null,curAudit='';
+function openDetail(id){
+  curDetail=id;curAudit='';renderDetail();showView('detail');
+}
+function renderDetail(){
+  const c=state.competitions.find(x=>x.id===curDetail);if(!c)return;
+  c.views++;
+  const feeTxt=c.fee>0?('￥'+c.fee):'免费';
+  const rows=`
+    <tr><th>主办方</th><td>${esc(c.organizer)}</td></tr>
+    <tr><th>面向学段</th><td>${c.stages.map(s=>`<span class="badge b-blue" style="margin-right:4px">${s}</span>`).join('')}</td></tr>
+    <tr><th>学科类别</th><td>${c.subjects.map(s=>`<span class="badge b-orange" style="margin-right:4px">${s}</span>`).join('')}</td></tr>
+    <tr><th>竞赛级别</th><td>${c.level}</td></tr>
+    <tr><th>报名时间</th><td>${c.enrollStart||'—'} ~ ${c.enrollEnd||'—'}</td></tr>
+    <tr><th>比赛时间</th><td>${c.compStart||'—'} ~ ${c.compEnd||'—'}</td></tr>
+    <tr><th>参赛对象</th><td>${esc(c.target||'—')}</td></tr>
+    <tr><th>参赛费用</th><td>${feeTxt}</td></tr>
+    <tr><th>奖项设置</th><td>${esc(c.awards||'—')}</td></tr>`;
+  const comments=c.comments.filter(x=>x.status==='approved').map(m=>`
+    <div class="comment">
+      <div class="av" style="background:hsl(${(m.by.length*67)%360} 55% 45%)">${esc(m.by[0])}</div>
+      <div class="bd">
+        <div class="hd"><b>${esc(m.by)}</b><span>· ${m.time}</span>${m.masked?'<span class="badge b-orange">已打码</span>':''}${m.hitsNote?`<span class="badge b-gray">${m.hitsNote}</span>`:''}</div>
+        <div class="ct">${m.masked?esc(m.display||m.text):esc(m.text)}</div>
+        <div class="ops"><button onclick="reportComment(${c.id},${m.id})"><svg class="ic"><use href="#i-flag"/></svg>举报 ${m.reports||0}/3</button></div>
+      </div>
+    </div>`).join('');
+  const vers=c.versions.length?`<h2 style="font-size:15px;margin:26px 0 10px"><svg class="ic"><use href="#i-clock"/></svg>修改历史（纠错采纳记录）</h2><div class="tablewrap"><table class="tb"><tr><th>字段</th><th>修改前</th><th>修改后</th><th>时间</th><th>来源</th></tr>${c.versions.map(v=>`<tr><td>${esc(v.field)}</td><td style="color:var(--red)">${esc(v.old)}</td><td style="color:var(--green)">${esc(v.new)}</td><td>${v.time}</td><td>纠错 · ${esc(v.by)}</td></tr>`).join('')}</table></div>`:'';
+  $('detail-body').innerHTML=`
+    <button class="btn btn-sm back" onclick="showView('home')">← 返回列表</button>
+    <div class="card d-head">
+      <div class="top">
+        <h1>${esc(c.name)} ${c.abbr?`<span style="color:var(--blue);font-size:15px">${esc(c.abbr)}</span>`:''}</h1>
+        <span class="badge ${ST_CLS[statusOf(c)]}" style="font-size:13px;padding:5px 14px">${statusOf(c)}</span>
+      </div>
+      <div class="sub">
+        <span class="badge b-gray">${c.level}</span>
+        <span class="badge ${c.source==='user'?'b-purple':'b-green'}">${c.source==='user'?'社区共建 · 提交人：'+esc(c.submitter):'官方录入'}</span>
+        <span style="display:inline-flex;align-items:center;gap:4px"><svg class="ic"><use href="#i-eye"/></svg>${c.views} 次浏览</span>
+        <button class="btn btn-sm" style="margin-left:auto" onclick="openCorrect(${c.id})"><svg class="ic"><use href="#i-pen"/></svg>信息有误？建议修改</button>
+      </div>
+    </div>
+    <div class="d-cols">
+      <div class="d-main card">
+        <h2>基本信息</h2>
+        <table class="info-table">${rows}</table>
+        <h2 style="margin-top:22px">赛制说明</h2>
+        <p style="color:var(--text2);white-space:pre-wrap">${esc(c.content)}</p>
+        <hr class="sep">
+        <h2><svg class="ic"><use href="#i-msg"/></svg>讨论区（${c.comments.filter(x=>x.status==='approved').length}）</h2>
+        <div class="c-box">
+          ${state.role==='guest'?'<p style="color:var(--text2);margin-bottom:8px"><a href="javascript:void(0)" onclick="needLogin()">登录后</a>参与讨论，评论经四层智能审核后展示。</p>':'<p style="color:var(--text2);margin-bottom:8px">评论将经过敏感词 DFA → 正则 → 频率限制 四层审核（无 AI 模型）。</p>'}
+          <textarea id="c-text" placeholder="${state.role==='guest'?'游客无法评论，点击上方链接登录…':'说点什么…试试输入：加vx xxx123456 领真题'}"></textarea>
+          <div style="display:flex;gap:10px;margin-top:10px;align-items:center">
+            <button class="btn btn-p" onclick="postComment(${c.id})">发表评论</button>
+            <span style="color:var(--text2);font-size:12px">触发词将被自动打码/拦截/转人工</span>
+          </div>
+          <div id="c-audit">${curAudit}</div>
+        </div>
+        <div id="c-list">${comments||'<div class="empty" style="padding:24px;color:var(--text2)">暂无评论</div>'}</div>
+        ${vers}
+      </div>
+      <div>
+        <div class="card side-card">
+          <h3>直达链接</h3>
+          <p style="font-size:13px;margin-bottom:10px;word-break:break-all">官网：<a href="javascript:void(0)" onclick="toast('演示环境：不进行真实跳转','warn')">${esc(c.url)}</a></p>
+          <p style="font-size:13px;word-break:break-all">报名：${c.signupUrl?`<a href="javascript:void(0)" onclick="toast('演示环境：不进行真实跳转','warn')">${esc(c.signupUrl)}</a>`:'见官网通知'}</p>
+        </div>
+        <div class="card side-card">
+          <h3>数据说明</h3>
+          <p style="font-size:12.5px;color:var(--text2)">本条目${c.source==='user'?'由用户「'+esc(c.submitter)+'」提交并经管理员审核后发布':'由管理员录入'}。发现信息有误可提交纠错建议，经审核后自动更正并留存历史版本。</p>
+        </div>
+      </div>
+    </div>`;
+}
+function postComment(cid){
+  if(state.role==='guest')return needLogin();
+  const c=state.competitions.find(x=>x.id===cid);
+  const box=$('c-text');const text=box.value.trim();
+  if(!text)return toast('评论内容不能为空','warn');
+  const m=moderate(text);
+  const now=Date.now();
+  state.commentTimes.push(now);state.commentTexts.push(text);
+  const auditHtml=`
+    <div class="audit">
+      <b style="font-size:12px;color:var(--text2);display:inline-flex;align-items:center;gap:5px"><svg class="ic"><use href="#i-shield"/></svg>智能审核过程（无模型 · 规则引擎）</b>
+      ${m.audit.map(a=>`<div class="ln"><span class="st">${a.ok?'✓':'✗'}</span><span><b>${a.layer}</b>　<span style="color:var(--text2)">${esc(a.note)}</span></span></div>`).join('')}
+      <div class="verdict">${
+        m.decision==='pass'?'<span style="color:var(--green)">✓ 判定：通过，直接发布</span>':
+        m.decision==='replace'?'<span style="color:var(--orange)">判定：命中打码级词汇，已自动打码后发布（效果见下方评论区）</span>':
+        m.decision==='review'?'<span style="color:var(--orange)">判定：命中复核级规则，已提交人工审核，通过前不对外展示</span>':
+        '<span style="color:var(--red)">✗ 判定：命中屏蔽级规则或频率限制，评论被拦截，未入库</span>'
+      }</div>
+    </div>`;
+  if(m.decision==='block'){curAudit=auditHtml;$('c-audit').innerHTML=auditHtml;box.value='';return;}
+  if(m.decision==='review'){
+    c.comments.push({id:nid(),by:state.user.nick,text,status:'pending',reports:0,time:TODAY,hitsNote:'待人工审核'});
+    curAudit=auditHtml;box.value='';renderDetail();return;
+  }
+  const cm={id:nid(),by:state.user.nick,text,status:'approved',reports:0,time:TODAY};
+  if(m.decision==='replace'){cm.masked=true;cm.display=m.masked;cm.hitsNote='自动打码';}
+  c.comments.push(cm);
+  curAudit=auditHtml;box.value='';
+  renderDetail();
+}
+function reportComment(cid,mid){
+  const c=state.competitions.find(x=>x.id===cid);
+  const m=c.comments.find(x=>x.id===mid);
+  m.reports=(m.reports||0)+1;
+  if(m.reports>=3&&m.status==='approved'){
+    m.status='flagged';
+    toast('该评论举报数达 3，已自动隐藏并进入人工复核队列','warn');
+  }else toast('已收到举报（'+m.reports+'/3），达 3 条将自动隐藏','ok');
+  renderDetail();
+}
+
+/* ══════════════════════ 纠错建议 ══════════════════════ */
+let crCtx=null;
+function openCorrect(cid,presetField){
+  if(state.role==='guest')return needLogin();
+  crCtx={cid};
+  const c=state.competitions.find(x=>x.id===cid);
+  $('cr-comp').textContent='竞赛：'+c.name;
+  $('cr-field').innerHTML=Object.keys(EDIT_FIELDS).map(k=>`<option value="${k}">${EDIT_FIELDS[k]}</option>`).join('');
+  if(presetField)$('cr-field').value=presetField;
+  $('cr-new').value='';$('cr-ev').value='';
+  crShowOld();openModal('m-correct');
+}
+function crShowOld(){
+  const c=state.competitions.find(x=>x.id===crCtx.cid);
+  $('cr-old').value=String(c[$('cr-field').value]??'');
+}
+function submitCorrection(){
+  const f=$('cr-field').value,nv=$('cr-new').value.trim(),ev=$('cr-ev').value.trim();
+  if(!nv)return toast('请填写建议内容','warn');
+  if(!ev)return toast('依据必填：请附来源链接或说明','warn');
+  const c=state.competitions.find(x=>x.id===crCtx.cid);
+  state.corrections.push({id:nid(),compId:c.id,by:state.user.nick,time:nowStr(),status:'pending',field:f,oldValue:String(c[f]??''),newValue:nv,evidence:ev});
+  closeModals();
+  toast('纠错建议已提交，等待管理员审核（diff 对比后采纳）','ok');
+}
+
+/* ══════════════════════ 提交竞赛（前台） ══════════════════════ */
+function readForm(){
+  return {
+    name:$('s-name').value.trim(),abbr:$('s-abbr').value.trim(),organizer:$('s-org').value.trim(),
+    url:$('s-url').value.trim(),signupUrl:$('s-signup').value.trim(),
+    stages:getChips('s-stages'),subjects:getChips('s-subjects'),level:$('s-level').value,
+    enrollStart:$('s-es').value,enrollEnd:$('s-ee').value,compStart:$('s-cs').value,compEnd:$('s-ce').value,
+    fee:Number($('s-fee').value)||0,target:$('s-target').value.trim(),content:$('s-content').value.trim()
+  };
+}
+function runDup(){
+  const p=readForm();
+  if(!p.name)return toast('请先填写竞赛全称','warn');
+  const res=dupCheck(p);
+  const box=$('dup-box');
+  if(!res.length){
+    box.innerHTML=`<b style="color:var(--green)">✓ 未发现相似竞赛</b><p style="color:var(--text2);font-size:12.5px;margin-top:4px">链接比对 + 名称二元组相似度 + 缩写匹配均无命中，可以提交。</p>`;
+    box.classList.add('show');return;
+  }
+  box.innerHTML=`<b style="color:var(--orange)">发现 ${res.length} 条可能重复的竞赛，请确认：</b>
+    ${res.map(r=>`
+      <div class="dup-item">
+        <div class="nm"><b>${esc(r.comp.name)}</b> <span class="abbr" style="color:var(--blue)">${esc(r.comp.abbr||'')}</span><br><span class="why">命中原因：${r.why.join('、')}</span></div>
+        <button class="btn btn-sm" onclick="openDetail(${r.comp.id})">查看</button>
+        <button class="btn btn-sm" onclick="dupToCorrect(${r.comp.id})">就是这个比赛</button>
+      </div>`).join('')}
+    <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span style="color:var(--text2);font-size:12.5px">若以上都不是同一场比赛：</span>
+      <button class="btn btn-p btn-sm" onclick="$('dup-box').classList.remove('show');toast('已确认为新比赛，可直接提交审核','ok')">都不是，确认是新比赛</button>
+    </div>`;
+  box.classList.add('show');
+  toast('查重完成：发现 '+res.length+' 条相似竞赛','warn');
+}
+function dupToCorrect(cid){
+  openCorrect(cid);
+  toast('已为你打开纠错表单：若想补充信息可作为修改建议提交','ok');
+}
+function finalSubmit(){
+  const p=readForm();
+  if(!p.name||!p.organizer||!p.url||!p.content)return toast('请填写带 * 的必填项','warn');
+  if(!p.stages.length||!p.subjects.length)return toast('请选择面向学段与学科类别','warn');
+  if(submitCtx.mode==='edit'){
+    const c=state.competitions.find(x=>x.id===submitCtx.editId);
+    Object.assign(c,p);
+    addLog('编辑竞赛','「'+(p.abbr||p.name)+'」信息已更新');
+    toast('竞赛信息已保存','ok');showView('home');return;
+  }
+  if(submitCtx.mode==='new'){
+    state.competitions.push({id:nid(),...p,awards:'',source:'admin',submitter:null,offline:false,views:0,versions:[],comments:[]});
+    addLog('新增竞赛','「'+(p.abbr||p.name)+'」已直接发布');
+    toast('竞赛已发布','ok');showView('home');return;
+  }
+  const dup=dupCheck(p);
+  state.submissions.push({id:nid(),by:state.user.nick,time:nowStr(),status:'pending',payload:p,dup});
+  toast('已提交审核，管理员通过后面向所有人展示','ok');
+  pushNotif('你提交的竞赛「'+(p.abbr||p.name)+'」已进入审核队列。');
+  showView('home');
+}
+
+/* ══════════════════════ 后台 ══════════════════════ */
+function addLog(action,detail){state.auditLogs.unshift({time:nowStr(),who:'admin',action,detail});}
+function queueCount(){return state.submissions.filter(s=>s.status==='pending').length+state.corrections.filter(c=>c.status==='pending').length+pendingComments().length;}
+function pendingComments(){
+  const arr=[];
+  state.competitions.forEach(c=>c.comments.forEach(m=>{if(m.status==='pending'||m.status==='flagged')arr.push({comp:c,m});}));
+  return arr;
+}
+function adminTab(t){state.adminTab=t;renderAdmin();}
+function reviewTab(t){state.reviewTab=t;renderAdmin();}
+function renderAdmin(){
+  document.querySelectorAll('#admin .side button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===state.adminTab));
+  $('q-cnt').textContent=queueCount();
+  const m=$('admin-main');
+  const T=state.adminTab;
+  if(T==='dash')return renderDash(m);
+  if(T==='comps')return renderComps(m);
+  if(T==='review')return renderReview(m);
+  if(T==='words')return renderWords(m);
+  if(T==='users')return renderUsers(m);
+  if(T==='logs')return renderLogs(m);
+}
+function renderDash(m){
+  const ms=state.modStats,total=ms.pass+ms.replace+ms.review+ms.block;
+  m.innerHTML=`
+    <div class="a-title"><h1>仪表盘</h1><span style="color:var(--text2);font-size:12px">数据日期 ${TODAY}</span></div>
+    <div class="stat-grid">
+      <div class="card stat"><div class="v">${state.competitions.filter(c=>!c.offline).length}</div><div class="l">在架竞赛</div></div>
+      <div class="card stat ${state.submissions.filter(s=>s.status==='pending').length?'danger':''}"><div class="v">${state.submissions.filter(s=>s.status==='pending').length}</div><div class="l">待审 · 新竞赛</div></div>
+      <div class="card stat ${state.corrections.filter(c=>c.status==='pending').length?'warn':''}"><div class="v">${state.corrections.filter(c=>c.status==='pending').length}</div><div class="l">待审 · 纠错建议</div></div>
+      <div class="card stat ${pendingComments().length?'warn':''}"><div class="v">${pendingComments().length}</div><div class="l">待审 · 评论/举报</div></div>
+      <div class="card stat"><div class="v">${state.users.length}</div><div class="l">注册用户</div></div>
+      <div class="card stat"><div class="v">${state.users.filter(u=>u.status!=='正常').length}</div><div class="l">受限用户（禁言/封禁）</div></div>
+    </div>
+    <div class="card" style="padding:18px 22px">
+      <h3 style="font-size:14px;margin-bottom:12px">评论审核管道（本次演示会话）</h3>
+      <div style="display:flex;height:26px;border-radius:7px;overflow:hidden;font-size:11px;color:#fff">
+        <div style="width:${total?ms.pass/total*100:0}%;background:#16a34a;display:flex;align-items:center;justify-content:center;min-width:0">直接通过 ${ms.pass}</div>
+        <div style="width:${total?ms.replace/total*100:0}%;background:#d97706;display:flex;align-items:center;justify-content:center;min-width:0">打码 ${ms.replace}</div>
+        <div style="width:${total?ms.review/total*100:0}%;background:#7c3aed;display:flex;align-items:center;justify-content:center;min-width:0">转人工 ${ms.review}</div>
+        <div style="width:${total?ms.block/total*100:0}%;background:#dc2626;display:flex;align-items:center;justify-content:center;min-width:0">拦截 ${ms.block}</div>
+      </div>
+      <p style="color:var(--text2);font-size:12px;margin-top:10px">拦截率 ${total?Math.round((ms.replace+ms.review+ms.block)/total*100):0}%（含打码与转人工）· 词库规模 ${state.sensitiveWords.filter(w=>w.on).length} 词</p>
+    </div>
+    <div class="card" style="padding:18px 22px;margin-top:16px">
+      <h3 style="font-size:14px;margin-bottom:10px">快捷入口</h3>
+      <button class="btn btn-p btn-sm" onclick="adminTab('review')">进入审核中心（${queueCount()} 项待处理）</button>
+      <button class="btn btn-sm" style="margin-left:8px" onclick="adminNewComp()"><svg class="ic"><use href="#i-plus"/></svg>新增竞赛</button>
+    </div>`;
+}
+function renderComps(m){
+  m.innerHTML=`
+    <div class="a-title"><h1>竞赛管理</h1><button class="btn btn-p btn-sm" onclick="adminNewComp()"><svg class="ic"><use href="#i-plus"/></svg>新增竞赛</button></div>
+    <div class="card tablewrap"><table class="tb">
+      <tr><th>竞赛</th><th>学段</th><th>级别</th><th>报名截止</th><th>状态</th><th>来源</th><th>操作</th></tr>
+      ${state.competitions.map(c=>`<tr>
+        <td><b>${esc(c.name)}</b><br><small style="color:var(--text2)">${esc(c.abbr||'')} · ${esc(c.organizer)}</small></td>
+        <td>${c.stages.join('/')}</td><td>${c.level}</td><td>${c.enrollEnd||'—'}</td>
+        <td><span class="badge ${ST_CLS[statusOf(c)]}">${statusOf(c)}</span></td>
+        <td>${c.source==='admin'?'官方':'社区'}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-xs" onclick="adminEditComp(${c.id})">编辑</button>
+          <button class="btn btn-xs" onclick="toggleOffline(${c.id})">${c.offline?'上架':'下架'}</button>
+        </td></tr>`).join('')}
+    </table></div>`;
+}
+function toggleOffline(id){
+  const c=state.competitions.find(x=>x.id===id);c.offline=!c.offline;
+  addLog(c.offline?'下架竞赛':'上架竞赛','「'+(c.abbr||c.name)+'」');
+  toast(c.offline?'已下架，前台不再展示':'已重新上架','ok');renderAdmin();
+}
+function renderReview(m){
+  const subs=state.submissions.filter(s=>s.status==='pending');
+  const cors=state.corrections.filter(c=>c.status==='pending');
+  const pcmts=pendingComments();
+  const doneSubs=state.submissions.filter(s=>s.status!=='pending');
+  const doneCors=state.corrections.filter(c=>c.status!=='pending');
+  const tab=state.reviewTab;
+  m.innerHTML=`
+    <div class="a-title"><h1>审核中心</h1></div>
+    <div class="tabs">
+      <button class="${tab==='sub'?'on':''}" onclick="reviewTab('sub')">新竞赛提交 ${subs.length?'<b style="color:var(--red)">('+subs.length+')</b>':''}</button>
+      <button class="${tab==='cor'?'on':''}" onclick="reviewTab('cor')">纠错建议 ${cors.length?'<b style="color:var(--red)">('+cors.length+')</b>':''}</button>
+      <button class="${tab==='cmt'?'on':''}" onclick="reviewTab('cmt')">评论/举报 ${pcmts.length?'<b style="color:var(--red)">('+pcmts.length+')</b>':''}</button>
+    </div><div id="review-body"></div>`;
+  const b=m.querySelector('#review-body');
+  if(tab==='sub'){
+    b.innerHTML=(subs.length?subs.map(s=>`
+      <div class="card qcard">
+        <div class="hd"><b>${esc(s.payload.name)}</b>${s.payload.abbr?`<span class="badge b-blue">${esc(s.payload.abbr)}</span>`:''}<span class="badge b-gray">提交人：${esc(s.by)}</span><span class="badge b-gray">${s.time}</span></div>
+        <div class="kv"><span>主办方：<b>${esc(s.payload.organizer)}</b></span><span>官网：<b>${esc(s.payload.url)}</b></span><span>级别：<b>${s.payload.level}</b></span><span>费用：<b>${s.payload.fee>0?'￥'+s.payload.fee:'免费'}</b></span></div>
+        <div class="kv"><span>学段：<b>${s.payload.stages.join('/')}</b></span><span>学科：<b>${s.payload.subjects.join('/')}</b></span><span>报名：<b>${s.payload.enrollStart||'?'} ~ ${s.payload.enrollEnd||'?'}</b></span></div>
+        <p style="font-size:12.5px;color:var(--text2);margin:6px 0">${esc(s.payload.content)}</p>
+        ${s.dup.length?`<div style="background:var(--orange-bg);border:1px solid #f3ddb0;border-radius:8px;padding:8px 12px;font-size:12px;color:var(--orange)">系统二次查重提示：与 ${s.dup.map(d=>'「'+(d.comp.abbr||d.comp.name)+'」('+d.why.join('、')+')').join('、')} 相似，请人工确认是否重复</div>`:`<div style="font-size:12px;color:var(--green)">✓ 系统查重：未发现重复</div>`}
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-g btn-sm" onclick="reviewSub(${s.id},1)">✓ 通过并发布</button>
+          <button class="btn btn-r btn-sm" onclick="askReject('sub',${s.id})">✕ 驳回</button>
+        </div>
+      </div>`).join(''):'<div class="empty card"><div class="big"><svg class="ic"><use href="#i-inbox"/></svg></div>没有待审核的新竞赛提交</div>')
+      +(doneSubs.length?'<h3 style="font-size:14px;margin:14px 0 10px">已处理</h3>'+doneSubs.map(s=>`<div class="card qcard" style="opacity:.65"><div class="hd"><b>${esc(s.payload.name)}</b><span class="badge ${s.status==='approved'?'b-green':'b-red'}">${s.status==='approved'?'已通过发布':'已驳回'}</span><span class="badge b-gray">${esc(s.by)}</span></div>${s.reason?`<p style="font-size:12px;color:var(--red)">驳回理由：${esc(s.reason)}</p>`:''}</div>`).join(''):'');
+  }
+  if(tab==='cor'){
+    b.innerHTML=(cors.length?cors.map(cr=>{
+      const c=state.competitions.find(x=>x.id===cr.compId);
+      return `<div class="card qcard">
+        <div class="hd"><b>${esc(c.name)}</b><span class="badge b-gray">建议人：${esc(cr.by)}</span><span class="badge b-gray">${cr.time}</span></div>
+        <div class="diff">
+          <div class="cell old"><div class="lb">当前值（${EDIT_FIELDS[cr.field]}）</div>${esc(cr.oldValue||'（空）')}</div>
+          <div class="cell new"><div class="lb">建议改为</div>${esc(cr.newValue)}</div>
+        </div>
+        <p style="font-size:12.5px;color:var(--text2)">依据：${esc(cr.evidence)}</p>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-g btn-sm" onclick="reviewCor(${cr.id},1)">✓ 采纳并更新</button>
+          <button class="btn btn-r btn-sm" onclick="askReject('cor',${cr.id})">✕ 驳回</button>
+        </div>
+      </div>`;}).join(''):'<div class="empty card"><div class="big"><svg class="ic"><use href="#i-inbox"/></svg></div>没有待审核的纠错建议</div>')
+      +(state.corrections.filter(c=>c.status!=='pending').length?'<h3 style="font-size:14px;margin:14px 0 10px">已处理</h3>'+state.corrections.filter(c=>c.status!=='pending').map(cr=>{const c=state.competitions.find(x=>x.id===cr.compId);return `<div class="card qcard" style="opacity:.65"><div class="hd"><b>${esc(c?c.name:'')}</b><span class="badge ${cr.status==='adopted'?'b-green':'b-red'}">${cr.status==='adopted'?'已采纳':'已驳回'}</span></div></div>`;}).join(''):'');
+  }
+  if(tab==='cmt'){
+    b.innerHTML=(pcmts.length?pcmts.map(({comp,m:cm})=>{
+      const hits=cm._mod?cm._mod.hits:[];
+      return `<div class="card qcard">
+        <div class="hd"><b>${esc(comp.name)}</b><span class="badge ${cm.status==='flagged'?'b-red':'b-orange'}">${cm.status==='flagged'?'举报达阈值·已自动隐藏':'待人工复核'}</span><span class="badge b-gray">${esc(cm.by)} · ${cm.time}</span>${cm.reports?`<span class="badge b-red"><svg class="ic" style="width:11px;height:11px"><use href="#i-flag"/></svg>${cm.reports} 人举报</span>`:''}</div>
+        <p style="background:var(--gray-bg);border-radius:8px;padding:10px 12px;margin:8px 0">${esc(cm.text)}</p>
+        ${cm.hitsNote||hits.length?`<p style="font-size:12px;color:var(--orange)">机审意见：${hits.length?hits.map(h=>'「'+h.w+'」'+LVN[h.lv]).join('，'):(cm.hitsNote||'用户举报转人工')}</p>`:''}
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-g btn-sm" onclick="reviewCmt(${comp.id},${cm.id},1)">✓ 通过展示</button>
+          <button class="btn btn-r btn-sm" onclick="reviewCmt(${comp.id},${cm.id},0)">✕ 屏蔽</button>
+        </div>
+      </div>`;}).join(''):'<div class="empty card"><div class="big"><svg class="ic"><use href="#i-inbox"/></svg></div>没有待复核的评论</div>');
+  }
+}
+function reviewSub(id,ok){
+  const s=state.submissions.find(x=>x.id===id);if(!s)return;
+  if(ok){
+    const p=s.payload;
+    state.competitions.push({id:nid(),...p,awards:'',source:'user',submitter:s.by,offline:false,views:0,versions:[],comments:[]});
+    s.status='approved';
+    addLog('审核通过（新竞赛）','「'+(p.abbr||p.name)+'」已发布，提交人 '+s.by);
+    state.notifications.push({text:'你提交的竞赛「'+(p.abbr||p.name)+'」已审核通过并发布！',time:nowStr(),read:false,to:s.by});
+    toast('已通过并发布','ok');
+  }
+  renderAdmin();renderTopbar();
+}
+function reviewCor(id,ok){
+  const cr=state.corrections.find(x=>x.id===id);if(!cr)return;
+  if(ok){
+    const c=state.competitions.find(x=>x.id===cr.compId);
+    let nv=cr.newValue;if(/^\d+$/.test(nv))nv=Number(nv);
+    c.versions.push({field:EDIT_FIELDS[cr.field],old:String(cr.oldValue),new:String(cr.newValue),time:nowStr(),by:cr.by});
+    c[cr.field]=nv;
+    cr.status='adopted';
+    addLog('采纳纠错','「'+(c.abbr||c.name)+'」'+EDIT_FIELDS[cr.field]+'：'+cr.oldValue+' → '+cr.newValue);
+    state.notifications.push({text:'你对「'+(c.abbr||c.name)+'」的纠错建议已被采纳，信息已更正。',time:nowStr(),read:false,to:cr.by});
+    toast('已采纳，信息已更新并记录版本历史','ok');
+  }
+  renderAdmin();renderTopbar();
+}
+function reviewCmt(cid,mid,ok){
+  const c=state.competitions.find(x=>x.id===cid);
+  const cm=c.comments.find(x=>x.id===mid);if(!cm)return;
+  cm.status=ok?'approved':'blocked';
+  if(ok){cm.hitsNote=cm.reports>=3?'管理员复核通过':'';if(!cm.hitsNote)delete cm.hitsNote;}
+  addLog(ok?'评论复核通过':'评论屏蔽',(c.abbr||c.name)+' · '+cm.by+'：「'+cm.text.slice(0,20)+'…」');
+  toast(ok?'已通过，前台展示':'已屏蔽','ok');renderAdmin();
+}
+let rejectCtx=null;
+function askReject(type,id){
+  rejectCtx={type,id};
+  $('rej-reason').value='';
+  openModal('m-reject');
+}
+function confirmReject(){
+  const r=$('rej-reason').value.trim();
+  if(!r)return toast('驳回理由必填','warn');
+  const{type,id}=rejectCtx;
+  if(type==='sub'){
+    const s=state.submissions.find(x=>x.id===id);
+    s.status='rejected';s.reason=r;
+    state.notifications.push({text:'你提交的竞赛「'+(s.payload.abbr||s.payload.name)+'」被驳回：'+r,time:nowStr(),read:false,to:s.by});
+    addLog('驳回提交','「'+(s.payload.abbr||s.payload.name)+'」理由：'+r);
+  }else{
+    const cr=state.corrections.find(x=>x.id===id);
+    cr.status='rejected';cr.reason=r;
+    state.notifications.push({text:'你对竞赛的纠错建议被驳回：'+r,time:nowStr(),read:false,to:cr.by});
+    addLog('驳回纠错','ID '+cr.compId+' 理由：'+r);
+  }
+  closeModals();toast('已驳回并通知提交者','ok');renderAdmin();renderTopbar();
+}
+function renderWords(m){
+  m.innerHTML=`
+    <div class="a-title"><h1>敏感词库</h1><span style="color:var(--text2);font-size:12px">级别：屏蔽 / 打码 / 转人工 · DFA 匹配自动做变体归一</span></div>
+    <div class="card" style="padding:16px 18px;margin-bottom:16px">
+      <h3 style="font-size:14px;margin-bottom:10px">实时测试（与评论区同一套引擎）</h3>
+      <div class="testbox"><textarea id="w-test" placeholder="输入变体试试：傻 傻 逼 ／ 加ＶＸ １２３ ／ 他他妈妈的 ／ www.baidu.com" oninput="runTest()"></textarea></div>
+      <div id="w-test-out" style="margin-top:10px"></div>
+    </div>
+    <div class="card" style="padding:16px 18px;margin-bottom:16px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+        <div class="field" style="margin:0"><label>新增词</label><input id="w-new" type="text" placeholder="敏感词"></div>
+        <div class="field" style="margin:0"><label>分类</label><select id="w-cat"><option>辱骂</option><option>广告引流</option><option>诈骗</option><option>色情</option><option>涉政</option></select></div>
+        <div class="field" style="margin:0"><label>级别</label><select id="w-lv"><option value="block">屏蔽</option><option value="replace">打码</option><option value="review">转人工</option></select></div>
+        <button class="btn btn-p btn-sm" onclick="addWord()"><svg class="ic"><use href="#i-plus"/></svg>添加</button>
+      </div>
+    </div>
+    <div class="card tablewrap"><table class="tb">
+      <tr><th>词</th><th>分类</th><th>级别</th><th>状态</th><th>操作</th></tr>
+      ${state.sensitiveWords.map((w,i)=>`<tr>
+        <td><b>${esc(w.w)}</b></td><td>${w.cat}</td>
+        <td>${w.lv==='block'?'<span style="color:var(--red);font-weight:600">屏蔽</span>':w.lv==='replace'?'<span style="color:var(--orange);font-weight:600">打码</span>':'<span style="color:var(--purple);font-weight:600">转人工</span>'}</td>
+        <td><span class="badge ${w.on?'b-green':'b-gray'}">${w.on?'启用':'停用'}</span></td>
+        <td><button class="btn btn-xs" onclick="toggleWord(${i})">${w.on?'停用':'启用'}</button> <button class="btn btn-xs" onclick="delWord(${i})">删除</button></td>
+      </tr>`).join('')}
+    </table></div>`;
+}
+function addWord(){
+  const w=$('w-new').value.trim();
+  if(!w)return toast('请输入敏感词','warn');
+  if(state.sensitiveWords.some(x=>x.w===w))return toast('词库中已存在','warn');
+  state.sensitiveWords.push({w,cat:$('w-cat').value,lv:$('w-lv').value,on:true});
+  buildTrie();addLog('新增敏感词','「'+w+'」');
+  toast('已添加，DFA 已重建','ok');renderAdmin();
+}
+function toggleWord(i){state.sensitiveWords[i].on=!state.sensitiveWords[i].on;buildTrie();renderAdmin();}
+function delWord(i){addLog('删除敏感词','「'+state.sensitiveWords[i].w+'」');state.sensitiveWords.splice(i,1);buildTrie();renderAdmin();}
+function runTest(){
+  const t=$('w-test').value;
+  const out=$('w-test-out');
+  if(!t.trim()){out.innerHTML='';return;}
+  const m=moderate(t);
+  out.innerHTML=`<div class="audit" style="margin-top:0">
+    ${m.audit.map(a=>`<div class="ln"><span class="st">${a.ok?'✓':'✗'}</span><span><b>${a.layer}</b>　<span style="color:var(--text2)">${esc(a.note)}</span></span></div>`).join('')}
+    <div class="verdict">${
+      m.decision==='pass'?'<span style="color:var(--green)">✓ 判定：直接发布</span>':
+      m.decision==='replace'?`<span style="color:var(--orange)">判定：打码后发布 → 「${esc(m.masked)}」</span>`:
+      m.decision==='review'?'<span style="color:var(--orange)">判定：转人工复核</span>':
+      '<span style="color:var(--red)">✗ 判定：直接拦截</span>'}
+    </div></div>`;
+}
+function renderUsers(m){
+  m.innerHTML=`
+    <div class="a-title"><h1>用户管理</h1></div>
+    <div class="card tablewrap"><table class="tb">
+      <tr><th>昵称</th><th>手机号（脱敏）</th><th>邮箱</th><th>角色</th><th>信誉分</th><th>状态</th><th>操作</th></tr>
+      ${state.users.map((u,i)=>`<tr>
+        <td><b>${esc(u.nick)}</b></td><td class="mono">${u.phone}</td><td>${esc(u.email)}</td>
+        <td>${u.role==='admin'?'<span class="badge b-purple">管理员</span>':'普通用户'}</td>
+        <td>${u.credit}</td>
+        <td><span class="badge ${u.status==='正常'?'b-green':'b-red'}">${u.status}</span></td>
+        <td>${u.role==='admin'?'—':`<button class="btn btn-xs" onclick="cycleUser(${i})">${u.status==='正常'?'禁言':u.status==='禁言'?'封禁':'解封'}</button>`}</td>
+      </tr>`).join('')}
+    </table></div>
+    <p style="color:var(--text2);font-size:12px;margin-top:10px">演示：注意「赛圈冲浪人」注册时使用了一次性邮箱域名 yopmail.com —— 实际系统中第 1 层黑名单会在注册时拦截，此账号用于演示受限状态。</p>`;
+}
+function cycleUser(i){
+  const u=state.users[i];
+  u.status=u.status==='正常'?'禁言':u.status==='禁言'?'封禁':'正常';
+  addLog('用户状态变更',u.nick+' → '+u.status);
+  renderAdmin();
+}
+function renderLogs(m){
+  m.innerHTML=`
+    <div class="a-title"><h1>操作日志</h1><span style="color:var(--text2);font-size:12px">所有后台写操作留痕，含变更前后值</span></div>
+    <div class="card tablewrap"><table class="tb">
+      <tr><th>时间</th><th>操作人</th><th>动作</th><th>详情</th></tr>
+      ${state.auditLogs.map(l=>`<tr><td style="white-space:nowrap">${l.time}</td><td>${l.who}</td><td><b>${esc(l.action)}</b></td><td>${esc(l.detail)}</td></tr>`).join('')}
+    </table></div>`;
+}
+
+/* ══════════════════════ 重置 ══════════════════════ */
+function resetDemo(){
+  initData();buildTrie();fStage='全部';
+  $('q').value='';
+  const sel=['f-subject','f-level','f-status'];sel.forEach((i,k)=>{$(i).selectedIndex=0;});
+  document.querySelectorAll('#role-seg button').forEach(b=>b.classList.toggle('on',b.dataset.role==='guest'));
+  renderTopbar();showView('home');
+  toast('演示数据已重置','ok');
+}
+
+/* ══════════════════════ 启动 ══════════════════════ */
+document.querySelectorAll('#role-seg button').forEach(b=>b.onclick=()=>setRole(b.dataset.role));
+initData();buildTrie();
+buildChips('s-stages',STAGES);buildChips('s-subjects',SUBJECTS);
+initHome();renderTopbar();
+window.addEventListener('keydown',e=>{if(e.key==='Escape')closeModals();});
+</script>
+</body>
+</html>

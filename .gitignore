@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.log
+.env
+.env.prod
+.env.*
+!.env.example
+.pnpm-store/
+.DS_Store
+apps/api-java/target/
+deploy-bt/*.jar
+deploy-bt/*.sql
+deploy-bt/*.tar.gz
+deploy-bt/部署文件/
+赛集部署包-Java版/
+backup/
+赛集部署包*.tar.gz

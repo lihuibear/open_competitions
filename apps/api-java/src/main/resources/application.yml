@@ -1,0 +1,26 @@
+server:
+  port: ${PORT:3000}
+  servlet:
+    context-path: /api
+
+spring:
+  datasource:
+    url: ${DATABASE_URL_JDBC:jdbc:mysql://localhost:3307/saiji?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8}
+    username: ${DB_USER:root}
+    password: ${DB_PASS:root123}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        physical_naming_strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+  jackson:
+    default-property-inclusion: non_null
+
+saiji:
+  # 生产模式（true 时收紧 CORS、验证码走真实邮件）
+  prod: ${SAIJI_PROD:false}
+  jwt-secret: ${JWT_SECRET:dev-secret}
+  jwt-expire-days: 7
+  cors-origin: ${CORS_ORIGIN:}

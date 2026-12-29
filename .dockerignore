@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+**/target
+**/*.log
+.pnpm-store
+backup
+deploy-bt
+赛集部署包*
+.git
+prototype
+*.md

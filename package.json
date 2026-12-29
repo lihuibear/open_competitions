@@ -1,0 +1,13 @@
+{
+  "name": "open-competitions",
+  "private": true,
+  "scripts": {
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "dev:api": "cd apps/api-java && \"./mvnw\" spring-boot:run",
+    "dev:web": "pnpm --filter web dev",
+    "build:api": "cd apps/api-java && \"./mvnw\" package",
+    "build": "pnpm run build:api && pnpm --filter web build"
+  },
+  "packageManager": "pnpm@11.21.0"
+}
